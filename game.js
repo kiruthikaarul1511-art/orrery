@@ -104,8 +104,11 @@
     },
     {
       name: 'Level 2: First Meridian',
-      minArea: 120,
-      maxArea: 420,
+      minArea: 150,
+      maxArea: 300,
+      speedMult: 1.35,
+      armSpeedMult: 1.45,
+      extraRails: true,
       start: { x: 240, y: 325, angle: -Math.PI / 2 },
       anchor: { x: 240, y: 325 },
       nodes: [
@@ -525,9 +528,9 @@
     railCarriage.t = (railCarriage.t + railCarriage.speed * dt) % perimeter;
 
     // Steering & Throttle (Manual or Selected Path Auto-Follow)
-    const turnSpeed = 3.2;
+    const turnSpeed = 3.2 * (lvl.speedMult || 1);
     const boosting = keys['ShiftLeft'] || keys['ShiftRight'];
-    const accel = boosting ? 540 : 340;
+    const accel = (boosting ? 540 : 340) * (lvl.speedMult || 1);
     let thrust = 0;
 
     if (mouseDown) {
@@ -624,7 +627,7 @@
         arm.dir *= -1;
         playTone(392, 0.08, 'sine', 0.04);
       }
-      arm.angle += arm.speed * arm.dir * dt;
+      arm.angle += arm.speed * (lvl.armSpeedMult || 1) * arm.dir * dt;
       const tipX = orreryCx + Math.cos(arm.angle) * arm.length;
       const tipY = orreryCy + Math.sin(arm.angle) * arm.length;
       const dx = vehicle.x - tipX;
