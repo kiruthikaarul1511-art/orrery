@@ -204,8 +204,9 @@
     },
     {
       name: 'Level 8: Split Meridian',
-      minArea: 260,
-      maxArea: 560,
+      requiredLoops: 2,
+      minArea: 140,
+      maxArea: 320,
       start: { x: 150, y: 325, angle: -Math.PI / 2 },
       anchor: { x: 150, y: 325 },
       nodes: [
@@ -283,6 +284,7 @@
   };
   let stylusDown = true;
   let trace = [];
+  let completedLoops = [];
   let leftAnchor = false;
   let liveArea = 0;
 
@@ -355,6 +357,7 @@
     vehicle.angle = lvl.start.angle;
     stylusDown = true;
     trace = [{ x: vehicle.x, y: vehicle.y }];
+    completedLoops = [];
     selectedPath = [];
     autoFollow = false;
     leftAnchor = false;
@@ -425,10 +428,18 @@
       if (pointInPolygon(pos.x, pos.y, trace)) capturedVoid++;
     }
 
+    const required = lvl.requiredLoops || 1;
     const areaOk = area >= lvl.minArea && area <= lvl.maxArea;
-    const nodesOk = capturedGold === goldNodes.length && capturedVoid === 0;
+    const nodesOk = capturedGold >= (required > 1 ? 1 : goldNodes.length) && capturedVoid === 0;
 
     if (areaOk && nodesOk) {
+      if (completedLoops.length + 1 < required) {
+        completedLoops.push([...trace]);
+        trace = [{ x: vehicle.x, y: vehicle.y }];
+        leftAnchor = false;
+        playSuccessSound();
+        return;
+      }
       gameState = 'won';
       completedLevels.add(currentLevelIdx);
       playSuccessSound();
@@ -1214,6 +1225,21 @@
       ctx.textAlign = 'left';
       ctx.fillText(`TARGET REGION • EXACT AREA: ${exactTarget}`, minX + 10, minY - 8);
       ctx.restore();
+    }
+
+    // Render previously completed territory loops (for multi-territory levels)
+    for (const loopPts of completedLoops) {
+      if (loopPts.length > 2) {
+        ctx.fillStyle = 'rgba(52, 211, 153, 0.16)';
+        ctx.strokeStyle = '#34d399';
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.moveTo(loopPts[0].x, loopPts[0].y);
+        for (let i = 1; i < loopPts.length; i++) ctx.lineTo(loopPts[i].x, loopPts[i].y);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+      }
     }
 
     // Planimeter Enclosed Fill & Trace
