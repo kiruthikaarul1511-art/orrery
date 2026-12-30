@@ -268,6 +268,10 @@
   let autoFollow = false;
   const railCarriage = { t: 0, speed: 120 };
 
+  // Completion Celebration Animation
+  let completionParticles = [];
+  let completionRings = [];
+
   // Rotating Planetary Arms around Central Orrery
   const PLANETARY_ARMS = [
     { length: 190, speed: 0.7, angle: 0, dir: 1, reverseEvery: 7, timer: 0, radius: 14, color: '#f5d68a' },
@@ -405,11 +409,39 @@
       gameState = 'won';
       completedLevels.add(currentLevelIdx);
       playSuccessSound();
+
+      // Spawn golden/cyan completion particles & expanding rings
+      completionParticles = Array.from({ length: 45 }, () => {
+        const a = Math.random() * Math.PI * 2;
+        const spd = 80 + Math.random() * 180;
+        return {
+          x: vehicle.x,
+          y: vehicle.y,
+          vx: Math.cos(a) * spd,
+          vy: Math.sin(a) * spd,
+          life: 1,
+          color: Math.random() > 0.4 ? '#f5d68a' : '#5ce1e6'
+        };
+      });
+      completionRings = [
+        { x: vehicle.x, y: vehicle.y, r: 10, alpha: 1 },
+        { x: ARENA_W / 2, y: ARENA_H / 2, r: 20, alpha: 0.85 }
+      ];
+
       resultBadge.textContent = 'CALIBRATION COMPLETE';
       resultBadge.style.color = '#34d399';
       resultTitle.textContent = 'Loop Measured!';
       resultDesc.textContent = 'Your planimeter trace accurately enclosed all target celestial nodes.';
       btnNext.style.display = currentLevelIdx < LEVELS.length - 1 ? 'inline-block' : 'none';
+      resultStats.innerHTML = `
+        <div><strong>Area:</strong> ${area}</div>
+        <div><strong>Gold:</strong> ${capturedGold}/${goldNodes.length}</div>
+        <div><strong>Void:</strong> ${capturedVoid}</div>
+      `;
+      setTimeout(() => {
+        if (gameState === 'won') resultModal.classList.remove('hidden');
+      }, 750);
+      return;
     } else {
       gameState = 'lost';
       playFailSound();
@@ -433,6 +465,21 @@
   }
 
   function update(dt) {
+    // Update completion celebration particles & rings even after winning
+    for (let i = completionParticles.length - 1; i >= 0; i--) {
+      const p = completionParticles[i];
+      p.x += p.vx * dt;
+      p.y += p.vy * dt;
+      p.life -= dt * 1.1;
+      if (p.life <= 0) completionParticles.splice(i, 1);
+    }
+    for (let i = completionRings.length - 1; i >= 0; i--) {
+      const r = completionRings[i];
+      r.r += 240 * dt;
+      r.alpha -= dt * 1.1;
+      if (r.alpha <= 0) completionRings.splice(i, 1);
+    }
+
     if (gameState !== 'playing') return;
     elapsed += dt;
     const lvl = LEVELS[currentLevelIdx];
@@ -618,6 +665,26 @@
     ctx.beginPath();
     ctx.arc(0, 0, radius * 0.35, 0, Math.PI * 2);
     ctx.stroke();
+    // Completion Celebration Animation
+    for (const r of completionRings) {
+      ctx.save();
+      ctx.strokeStyle = `rgba(245, 214, 138, ${r.alpha})`;
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.arc(r.x, r.y, r.r, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.restore();
+    }
+    for (const p of completionParticles) {
+      ctx.save();
+      ctx.globalAlpha = Math.max(0, p.life);
+      ctx.fillStyle = p.color;
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, 3.5, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+
     ctx.restore();
   }
 
@@ -669,6 +736,26 @@
       }
       ctx.restore();
     });
+    // Completion Celebration Animation
+    for (const r of completionRings) {
+      ctx.save();
+      ctx.strokeStyle = `rgba(245, 214, 138, ${r.alpha})`;
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.arc(r.x, r.y, r.r, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.restore();
+    }
+    for (const p of completionParticles) {
+      ctx.save();
+      ctx.globalAlpha = Math.max(0, p.life);
+      ctx.fillStyle = p.color;
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, 3.5, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+
     ctx.restore();
   }
 
@@ -695,6 +782,26 @@
       ctx.arc(jx, jy, 4.5, 0, Math.PI * 2);
       ctx.fill();
     });
+    // Completion Celebration Animation
+    for (const r of completionRings) {
+      ctx.save();
+      ctx.strokeStyle = `rgba(245, 214, 138, ${r.alpha})`;
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.arc(r.x, r.y, r.r, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.restore();
+    }
+    for (const p of completionParticles) {
+      ctx.save();
+      ctx.globalAlpha = Math.max(0, p.life);
+      ctx.fillStyle = p.color;
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, 3.5, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+
     ctx.restore();
   }
 
@@ -719,6 +826,26 @@
       ctx.fillRect(12, y - 1.5, 12, 3);
       ctx.fillRect(ARENA_W - 24, y - 1.5, 12, 3);
     }
+    // Completion Celebration Animation
+    for (const r of completionRings) {
+      ctx.save();
+      ctx.strokeStyle = `rgba(245, 214, 138, ${r.alpha})`;
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.arc(r.x, r.y, r.r, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.restore();
+    }
+    for (const p of completionParticles) {
+      ctx.save();
+      ctx.globalAlpha = Math.max(0, p.life);
+      ctx.fillStyle = p.color;
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, 3.5, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+
     ctx.restore();
   }
 
@@ -782,6 +909,26 @@
       ctx.textBaseline = 'middle';
       ctx.fillText(`⚠ ${conflictMsg}`, ARENA_W / 2, 51);
     }
+    // Completion Celebration Animation
+    for (const r of completionRings) {
+      ctx.save();
+      ctx.strokeStyle = `rgba(245, 214, 138, ${r.alpha})`;
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.arc(r.x, r.y, r.r, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.restore();
+    }
+    for (const p of completionParticles) {
+      ctx.save();
+      ctx.globalAlpha = Math.max(0, p.life);
+      ctx.fillStyle = p.color;
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, 3.5, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+
     ctx.restore();
   }
 
@@ -828,6 +975,26 @@
     ctx.beginPath();
     ctx.arc(poleX, poleY, 8, 0, Math.PI * 2);
     ctx.fill();
+    // Completion Celebration Animation
+    for (const r of completionRings) {
+      ctx.save();
+      ctx.strokeStyle = `rgba(245, 214, 138, ${r.alpha})`;
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.arc(r.x, r.y, r.r, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.restore();
+    }
+    for (const p of completionParticles) {
+      ctx.save();
+      ctx.globalAlpha = Math.max(0, p.life);
+      ctx.fillStyle = p.color;
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, 3.5, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+
     ctx.restore();
   }
 
@@ -872,6 +1039,26 @@
     ctx.arc(tx, ty, 5, 0, Math.PI * 2);
     ctx.fill();
     ctx.shadowBlur = 0;
+    // Completion Celebration Animation
+    for (const r of completionRings) {
+      ctx.save();
+      ctx.strokeStyle = `rgba(245, 214, 138, ${r.alpha})`;
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.arc(r.x, r.y, r.r, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.restore();
+    }
+    for (const p of completionParticles) {
+      ctx.save();
+      ctx.globalAlpha = Math.max(0, p.life);
+      ctx.fillStyle = p.color;
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, 3.5, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+
     ctx.restore();
   }
 
@@ -1184,6 +1371,26 @@
     ctx.fill();
 
     ctx.restore();
+    // Completion Celebration Animation
+    for (const r of completionRings) {
+      ctx.save();
+      ctx.strokeStyle = `rgba(245, 214, 138, ${r.alpha})`;
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.arc(r.x, r.y, r.r, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.restore();
+    }
+    for (const p of completionParticles) {
+      ctx.save();
+      ctx.globalAlpha = Math.max(0, p.life);
+      ctx.fillStyle = p.color;
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, 3.5, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+
     ctx.restore();
   }
 
