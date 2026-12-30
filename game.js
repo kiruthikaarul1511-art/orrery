@@ -266,22 +266,29 @@
 
   const keys = {};
   window.addEventListener('keydown', (e) => {
-    keys[e.code] = true;
-    if (e.code === 'Space') {
+    if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space'].includes(e.code)) {
       e.preventDefault();
-      if (gameState === 'playing') {
+    }
+    keys[e.code] = true;
+    keys[e.key.toLowerCase()] = true;
+    if (e.code === 'Space') {
+      if (gameState === 'playing' && !isPaused) {
         stylusDown = !stylusDown;
         playTone(stylusDown ? 440 : 330, 0.08, 'sine', 0.06);
       }
     } else if (e.code === 'KeyR') {
-      if (gameState === 'playing') {
+      if (gameState === 'playing' && !isPaused) {
         loadLevel(currentLevelIdx);
       }
     } else if (e.code === 'KeyP') {
-      if (gameState === 'playing' && selectedPath.length > 0) {
+      if (gameState === 'playing' && !isPaused && selectedPath.length > 0) {
         autoFollow = !autoFollow;
       }
     }
+  });
+  window.addEventListener('keyup', (e) => {
+    keys[e.code] = false;
+    keys[e.key.toLowerCase()] = false;
   });
 
   // Click on canvas to add waypoints to the selected path
@@ -624,10 +631,10 @@
         thrust = accel * 0.85;
       }
     } else {
-      if (keys['KeyA'] || keys['ArrowLeft']) vehicle.angle -= turnSpeed * dt;
-      if (keys['KeyD'] || keys['ArrowRight']) vehicle.angle += turnSpeed * dt;
-      if (keys['KeyW'] || keys['ArrowUp']) thrust += accel;
-      if (keys['KeyS'] || keys['ArrowDown']) thrust -= accel * 0.6;
+      if (keys['KeyA'] || keys['ArrowLeft'] || keys['a']) vehicle.angle -= turnSpeed * dt;
+      if (keys['KeyD'] || keys['ArrowRight'] || keys['d']) vehicle.angle += turnSpeed * dt;
+      if (keys['KeyW'] || keys['ArrowUp'] || keys['w']) thrust += accel;
+      if (keys['KeyS'] || keys['ArrowDown'] || keys['s']) thrust -= accel * 0.6;
     }
 
     vehicle.vx += Math.cos(vehicle.angle) * thrust * dt;
@@ -1652,6 +1659,7 @@
 
   btnMenuStart.addEventListener('click', () => {
     initAudio();
+    if (document.activeElement) document.activeElement.blur();
     mainMenu.classList.add('hidden');
     loadLevel(0);
   });
