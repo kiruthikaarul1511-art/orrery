@@ -201,6 +201,29 @@
       gravityWells: [
         { x: 560, y: 340, strength: 10000, radius: 36 }
       ]
+    },
+    {
+      name: 'Level 8: Split Meridian',
+      minArea: 260,
+      maxArea: 560,
+      start: { x: 150, y: 325, angle: -Math.PI / 2 },
+      anchor: { x: 150, y: 325 },
+      nodes: [
+        { x: 420, y: 150, type: 'gold', radius: 15, label: 'Zenith' },
+        { x: 760, y: 170, type: 'gold', radius: 15, label: 'Apex' },
+        { x: 600, y: 500, type: 'gold', radius: 15, label: 'Nadir' },
+        { x: 480, y: 325, type: 'void', radius: 17, label: 'Core Void' },
+        { x: 760, y: 420, type: 'void', radius: 16, label: 'Rift' }
+      ],
+      obstacles: [
+        { x: 320, y: 325, radius: 36 },
+        { x: 580, y: 325, radius: 36 },
+        { x: 620, y: 200, radius: 28 },
+        { x: 390, y: 470, radius: 30 }
+      ],
+      gravityWells: [
+        { x: 500, y: 325, strength: 12000, radius: 40 }
+      ]
     }
   ];
 
