@@ -210,6 +210,26 @@
       if (gameState === 'playing') {
         loadLevel(currentLevelIdx);
       }
+    } else if (e.code === 'KeyP') {
+      if (gameState === 'playing' && selectedPath.length > 0) {
+        autoFollow = !autoFollow;
+      }
+    }
+  });
+
+  // Click on canvas to add waypoints to the selected path
+  canvas.addEventListener('click', (e) => {
+    if (gameState !== 'playing') return;
+    const rect = canvas.getBoundingClientRect();
+    const scale = Math.min((width - 40) / ARENA_W, (height - 140) / ARENA_H);
+    const offsetX = (width - ARENA_W * scale) / 2;
+    const offsetY = (height - ARENA_H * scale) / 2 + 12;
+    const ax = (e.clientX - rect.left - offsetX) / scale;
+    const ay = (e.clientY - rect.top - offsetY) / scale;
+    if (ax >= 20 && ax <= ARENA_W - 20 && ay >= 20 && ay <= ARENA_H - 20) {
+      selectedPath.push({ x: ax, y: ay });
+      autoFollow = true;
+      playTone(587.33, 0.06, 'sine', 0.05);
     }
   });
   window.addEventListener('keyup', (e) => {
@@ -230,6 +250,11 @@
   let leftAnchor = false;
   let liveArea = 0;
 
+  // Selected Path & Rail Carriage
+  let selectedPath = [];
+  let autoFollow = false;
+  const railCarriage = { t: 0, speed: 120 };
+
   // Starfield background
   const stars = Array.from({ length: 140 }, () => ({
     x: Math.random(),
@@ -248,6 +273,8 @@
     vehicle.angle = lvl.start.angle;
     stylusDown = true;
     trace = [{ x: vehicle.x, y: vehicle.y }];
+    selectedPath = [];
+    autoFollow = false;
     leftAnchor = false;
     liveArea = 0;
     gameState = 'playing';
@@ -354,17 +381,40 @@
     elapsed += dt;
     const lvl = LEVELS[currentLevelIdx];
 
-    // Steering & Throttle
+    // Update Rail Carriage along the perimeter brass rails
+    const rw = ARENA_W - 36;
+    const rh = ARENA_H - 36;
+    const perimeter = 2 * (rw + rh);
+    railCarriage.t = (railCarriage.t + railCarriage.speed * dt) % perimeter;
+
+    // Steering & Throttle (Manual or Selected Path Auto-Follow)
     const turnSpeed = 3.2;
     const boosting = keys['ShiftLeft'] || keys['ShiftRight'];
     const accel = boosting ? 540 : 340;
-
-    if (keys['KeyA'] || keys['ArrowLeft']) vehicle.angle -= turnSpeed * dt;
-    if (keys['KeyD'] || keys['ArrowRight']) vehicle.angle += turnSpeed * dt;
-
     let thrust = 0;
-    if (keys['KeyW'] || keys['ArrowUp']) thrust += accel;
-    if (keys['KeyS'] || keys['ArrowDown']) thrust -= accel * 0.6;
+
+    if (autoFollow && selectedPath.length > 0) {
+      const target = selectedPath[0];
+      const dx = target.x - vehicle.x;
+      const dy = target.y - vehicle.y;
+      const dist = Math.hypot(dx, dy);
+      if (dist < 18) {
+        selectedPath.shift();
+        if (selectedPath.length === 0) autoFollow = false;
+      } else {
+        const desiredAngle = Math.atan2(dy, dx);
+        let diff = desiredAngle - vehicle.angle;
+        while (diff > Math.PI) diff -= Math.PI * 2;
+        while (diff < -Math.PI) diff += Math.PI * 2;
+        vehicle.angle += Math.sign(diff) * Math.min(Math.abs(diff), turnSpeed * 1.4 * dt);
+        thrust = accel * 0.85;
+      }
+    } else {
+      if (keys['KeyA'] || keys['ArrowLeft']) vehicle.angle -= turnSpeed * dt;
+      if (keys['KeyD'] || keys['ArrowRight']) vehicle.angle += turnSpeed * dt;
+      if (keys['KeyW'] || keys['ArrowUp']) thrust += accel;
+      if (keys['KeyS'] || keys['ArrowDown']) thrust -= accel * 0.6;
+    }
 
     vehicle.vx += Math.cos(vehicle.angle) * thrust * dt;
     vehicle.vy += Math.sin(vehicle.angle) * thrust * dt;
@@ -747,6 +797,56 @@
       ctx.font = '11px sans-serif';
       ctx.textAlign = 'center';
       ctx.fillText(n.label, pos.x, pos.y + n.radius + 14);
+    }
+
+    // Mechanical Rail Carriage on Perimeter Brass Rails
+    const rw = ARENA_W - 36;
+    const rh = ARENA_H - 36;
+    let rcX = 18, rcY = 18, rcAngle = 0;
+    const t = railCarriage.t;
+    if (t < rw) {
+      rcX = 18 + t; rcY = 18; rcAngle = 0;
+    } else if (t < rw + rh) {
+      rcX = 18 + rw; rcY = 18 + (t - rw); rcAngle = Math.PI / 2;
+    } else if (t < 2 * rw + rh) {
+      rcX = 18 + rw - (t - rw - rh); rcY = 18 + rh; rcAngle = Math.PI;
+    } else {
+      rcX = 18; rcY = 18 + rh - (t - 2 * rw - rh); rcAngle = -Math.PI / 2;
+    }
+    ctx.save();
+    ctx.translate(rcX, rcY);
+    ctx.rotate(rcAngle);
+    ctx.fillStyle = '#d4a853';
+    ctx.strokeStyle = '#fff3cd';
+    ctx.lineWidth = 1.5;
+    ctx.fillRect(-10, -6, 20, 12);
+    ctx.strokeRect(-10, -6, 20, 12);
+    ctx.fillStyle = '#5ce1e6';
+    ctx.beginPath();
+    ctx.arc(6, 0, 2.5, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+
+    // Selected Path Waypoints
+    if (selectedPath.length > 0) {
+      ctx.save();
+      ctx.strokeStyle = 'rgba(245, 214, 138, 0.55)';
+      ctx.setLineDash([6, 6]);
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(vehicle.x, vehicle.y);
+      for (const wp of selectedPath) {
+        ctx.lineTo(wp.x, wp.y);
+      }
+      ctx.stroke();
+      ctx.setLineDash([]);
+      for (const wp of selectedPath) {
+        ctx.fillStyle = '#f5d68a';
+        ctx.beginPath();
+        ctx.arc(wp.x, wp.y, 4.5, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.restore();
     }
 
     // Mechanical Planimeter System (Pole Arm + Integrating Wheel + Tracer Arm)
