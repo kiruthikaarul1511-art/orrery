@@ -50,7 +50,8 @@
       </div>
 
       <div class="hud-panel actions-panel">
-        <button id="btnReset" class="hud-btn" title="Reset Trace (R)">Reset (R)</button>
+        <button id="btnPause" class="hud-btn" title="Pause Game (Esc)">Pause</button>
+        <button id="btnReset" class="hud-btn" title="Reset Trace (R)">Restart (R)</button>
         <button id="btnLevels" class="hud-btn" title="Select Level">Levels</button>
         <button id="btnHelp" class="hud-btn" title="How to Play">?</button>
         <button id="btnMute" class="hud-btn" title="Toggle Sound">🔊</button>
@@ -80,6 +81,21 @@
           <button id="btnMenuStart" class="btn-primary menu-btn">Start Game</button>
           <button id="btnMenuHelp" class="btn-secondary menu-btn">Instructions</button>
           <button id="btnMenuSound" class="btn-secondary menu-btn">Sound: ON</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Pause Modal -->
+    <div id="pauseModal" class="modal hidden">
+      <div class="modal-card">
+        <div class="modal-badge">ORRERY PAUSED</div>
+        <h2>Game Paused</h2>
+        <p>Take a moment to inspect the celestial alignment.</p>
+        <div class="menu-actions">
+          <button id="btnResume" class="btn-primary menu-btn">Resume</button>
+          <button id="btnPauseRestart" class="btn-secondary menu-btn">Restart Level</button>
+          <button id="btnPauseSound" class="btn-secondary menu-btn">Sound: ON</button>
+          <button id="btnPauseMenu" class="btn-secondary menu-btn">Main Menu</button>
         </div>
       </div>
     </div>

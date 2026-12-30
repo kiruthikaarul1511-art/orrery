@@ -25,9 +25,16 @@
   const helpModal = document.getElementById('helpModal');
 
   const btnReset = document.getElementById('btnReset');
+  const btnPause = document.getElementById('btnPause');
   const btnLevels = document.getElementById('btnLevels');
   const btnHelp = document.getElementById('btnHelp');
   const btnMute = document.getElementById('btnMute');
+
+  const pauseModal = document.getElementById('pauseModal');
+  const btnResume = document.getElementById('btnResume');
+  const btnPauseRestart = document.getElementById('btnPauseRestart');
+  const btnPauseSound = document.getElementById('btnPauseSound');
+  const btnPauseMenu = document.getElementById('btnPauseMenu');
   const btnCloseLevels = document.getElementById('btnCloseLevels');
   const btnCloseHelp = document.getElementById('btnCloseHelp');
 
@@ -253,6 +260,7 @@
   let currentLevelIdx = 0;
   const completedLevels = new Set();
   let score = 0;
+  let isPaused = false;
   let gameState = 'playing'; // 'playing' | 'won' | 'lost'
   let elapsed = 0;
 
@@ -278,7 +286,7 @@
 
   // Click on canvas to add waypoints to the selected path
   canvas.addEventListener('click', (e) => {
-    if (gameState !== 'playing') return;
+    if (gameState !== 'playing' || isPaused) return;
     const rect = canvas.getBoundingClientRect();
     const scale = Math.min((width - 40) / ARENA_W, (height - 140) / ARENA_H);
     const offsetX = (width - ARENA_W * scale) / 2;
@@ -346,7 +354,7 @@
   }
 
   canvas.addEventListener('mousedown', (e) => {
-    if (gameState !== 'playing') return;
+    if (gameState !== 'playing' || isPaused) return;
     const pt = screenToArena(e.clientX, e.clientY);
     if (pt.x >= 20 && pt.x <= ARENA_W - 20 && pt.y >= 20 && pt.y <= ARENA_H - 20) {
       mouseDown = true;
@@ -546,7 +554,7 @@
       if (r.alpha <= 0) completionRings.splice(i, 1);
     }
 
-    if (gameState !== 'playing') return;
+    if (gameState !== 'playing' || isPaused) return;
     elapsed += dt;
     if (warningSoundTimer > 0) warningSoundTimer -= dt;
     const lvl = LEVELS[currentLevelIdx];
@@ -1588,7 +1596,32 @@
     isMuted = !isMuted;
     btnMute.textContent = isMuted ? '🔇' : '🔊';
     btnMenuSound.textContent = isMuted ? 'Sound: OFF' : 'Sound: ON';
+    btnPauseSound.textContent = isMuted ? 'Sound: OFF' : 'Sound: ON';
   }
+
+  function togglePause() {
+    if (gameState !== 'playing' || !mainMenu.classList.contains('hidden')) return;
+    isPaused = !isPaused;
+    pauseModal.classList.toggle('hidden', !isPaused);
+  }
+
+  btnPause.addEventListener('click', togglePause);
+  btnResume.addEventListener('click', togglePause);
+  btnPauseRestart.addEventListener('click', () => {
+    isPaused = false;
+    pauseModal.classList.add('hidden');
+    loadLevel(currentLevelIdx);
+  });
+  btnPauseSound.addEventListener('click', toggleSound);
+  btnPauseMenu.addEventListener('click', () => {
+    isPaused = false;
+    pauseModal.classList.add('hidden');
+    mainMenu.classList.remove('hidden');
+  });
+
+  window.addEventListener('keydown', (e) => {
+    if (e.code === 'Escape') togglePause();
+  });
 
   btnMute.addEventListener('click', toggleSound);
   btnMenuSound.addEventListener('click', toggleSound);
