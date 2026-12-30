@@ -673,6 +673,42 @@
     ctx.restore();
   }
 
+  function drawRailChargeNodes() {
+    const railNodes = [
+      { x: 180, y: 18, charge: '+', color: '#34d399' },
+      { x: 500, y: 18, charge: '-', color: '#f43f5e' },
+      { x: 820, y: 18, charge: '+', color: '#5ce1e6' },
+      { x: ARENA_W - 18, y: 200, charge: '-', color: '#a855f7' },
+      { x: ARENA_W - 18, y: 450, charge: '+', color: '#f5d68a' },
+      { x: 820, y: ARENA_H - 18, charge: '-', color: '#f43f5e' },
+      { x: 500, y: ARENA_H - 18, charge: '+', color: '#34d399' },
+      { x: 180, y: ARENA_H - 18, charge: '-', color: '#a855f7' },
+      { x: 18, y: 200, charge: '+', color: '#5ce1e6' },
+      { x: 18, y: 450, charge: '-', color: '#f43f5e' }
+    ];
+
+    ctx.save();
+    for (const rn of railNodes) {
+      ctx.shadowColor = rn.color;
+      ctx.shadowBlur = 10;
+      ctx.fillStyle = '#0b1120';
+      ctx.strokeStyle = rn.color;
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.arc(rn.x, rn.y, 10, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+      ctx.shadowBlur = 0;
+
+      ctx.fillStyle = rn.color;
+      ctx.font = 'bold 14px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(rn.charge, rn.x, rn.y + 0.5);
+    }
+    ctx.restore();
+  }
+
   function drawPlanimeterSystem() {
     // Fixed brass pole pivot at top-left of the observatory
     const poleX = 56;
@@ -797,6 +833,7 @@
     drawPlanetaryRings(ARENA_W / 2, ARENA_H / 2, 220);
     drawEpicycleMechanism();
     drawBrassRails();
+    drawRailChargeNodes();
 
     // Clear Connected Territory Grid (50x50 cells)
     const cellSize = 50;
