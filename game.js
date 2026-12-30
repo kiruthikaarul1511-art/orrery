@@ -794,20 +794,30 @@
     drawEpicycleMechanism();
     drawBrassRails();
 
-    // Subtle Blueprint Grid
-    ctx.strokeStyle = 'rgba(92, 225, 230, 0.06)';
-    ctx.lineWidth = 1;
-    for (let x = 50; x < ARENA_W; x += 50) {
-      ctx.beginPath();
-      ctx.moveTo(x, 0);
-      ctx.lineTo(x, ARENA_H);
-      ctx.stroke();
-    }
-    for (let y = 50; y < ARENA_H; y += 50) {
-      ctx.beginPath();
-      ctx.moveTo(0, y);
-      ctx.lineTo(ARENA_W, y);
-      ctx.stroke();
+    // Clear Connected Territory Grid (50x50 cells)
+    const cellSize = 50;
+    for (let gx = 50; gx < ARENA_W - 50; gx += cellSize) {
+      for (let gy = 50; gy < ARENA_H - 50; gy += cellSize) {
+        const cx = gx + cellSize / 2;
+        const cy = gy + cellSize / 2;
+        const enclosed = trace.length > 2 && pointInPolygon(cx, cy, trace);
+
+        if (enclosed) {
+          ctx.fillStyle = 'rgba(92, 225, 230, 0.14)';
+          ctx.fillRect(gx + 1, gy + 1, cellSize - 2, cellSize - 2);
+          ctx.strokeStyle = 'rgba(92, 225, 230, 0.45)';
+        } else {
+          ctx.strokeStyle = 'rgba(92, 225, 230, 0.14)';
+        }
+        ctx.lineWidth = 1;
+        ctx.strokeRect(gx, gy, cellSize, cellSize);
+
+        // Cell center dot for clear territory identification
+        ctx.fillStyle = enclosed ? 'rgba(92, 225, 230, 0.7)' : 'rgba(212, 168, 83, 0.22)';
+        ctx.beginPath();
+        ctx.arc(cx, cy, 1.5, 0, Math.PI * 2);
+        ctx.fill();
+      }
     }
 
     const lvl = LEVELS[currentLevelIdx];
