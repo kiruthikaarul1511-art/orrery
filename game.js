@@ -7,6 +7,9 @@
   const elCurrentArea = document.getElementById('currentArea');
   const elTargetArea = document.getElementById('targetArea');
   const elNodesCount = document.getElementById('nodesCount');
+  const elHudTimer = document.getElementById('hudTimer');
+  const elHudScore = document.getElementById('hudScore');
+  const elHudProgress = document.getElementById('hudProgress');
 
   const resultModal = document.getElementById('resultModal');
   const resultBadge = document.getElementById('resultBadge');
@@ -234,6 +237,7 @@
   // Game State
   let currentLevelIdx = 0;
   const completedLevels = new Set();
+  let score = 0;
   let gameState = 'playing'; // 'playing' | 'won' | 'lost'
   let elapsed = 0;
 
@@ -445,6 +449,9 @@
       }
       gameState = 'won';
       completedLevels.add(currentLevelIdx);
+      score += Math.max(100, Math.round(500 - elapsed * 5));
+      elHudScore.textContent = score;
+      elHudProgress.textContent = `${completedLevels.size} / ${LEVELS.length}`;
       playSuccessSound();
 
       // Spawn golden/cyan completion particles & expanding rings
@@ -668,6 +675,12 @@
     // Live HUD updates
     liveArea = Math.round(computePolygonArea(trace));
     elCurrentArea.textContent = liveArea;
+
+    const mins = String(Math.floor(elapsed / 60)).padStart(2, '0');
+    const secs = String(Math.floor(elapsed % 60)).padStart(2, '0');
+    elHudTimer.textContent = `${mins}:${secs}`;
+    elHudScore.textContent = score;
+    elHudProgress.textContent = `${completedLevels.size} / ${LEVELS.length}`;
 
     const goldNodes = lvl.nodes.filter((n) => n.type === 'gold');
     let enclosedGold = 0;
