@@ -18,6 +18,7 @@
   const resultStats = document.getElementById('resultStats');
   const btnRetry = document.getElementById('btnRetry');
   const btnNext = document.getElementById('btnNext');
+  const btnResultMenu = document.getElementById('btnResultMenu');
 
   const levelsModal = document.getElementById('levelsModal');
   const levelsGrid = document.getElementById('levelsGrid');
@@ -497,9 +498,10 @@
       resultDesc.textContent = 'Your planimeter trace accurately enclosed all target celestial nodes.';
       btnNext.style.display = currentLevelIdx < LEVELS.length - 1 ? 'inline-block' : 'none';
       resultStats.innerHTML = `
+        <div><strong>Score:</strong> ${score}</div>
         <div><strong>Area:</strong> ${area}</div>
+        <div><strong>Time:</strong> ${Math.round(elapsed)}s</div>
         <div><strong>Gold:</strong> ${capturedGold}/${goldNodes.length}</div>
-        <div><strong>Void:</strong> ${capturedVoid}</div>
       `;
       setTimeout(() => {
         if (gameState === 'won') resultModal.classList.remove('hidden');
@@ -520,6 +522,7 @@
     }
 
     resultStats.innerHTML = `
+      <div><strong>Score:</strong> ${score}</div>
       <div><strong>Area:</strong> ${area}</div>
       <div><strong>Gold:</strong> ${capturedGold}/${goldNodes.length}</div>
       <div><strong>Void:</strong> ${capturedVoid}</div>
@@ -1550,6 +1553,10 @@
   // UI Event Listeners
   btnReset.addEventListener('click', () => loadLevel(currentLevelIdx));
   btnRetry.addEventListener('click', () => loadLevel(currentLevelIdx));
+  btnResultMenu.addEventListener('click', () => {
+    resultModal.classList.add('hidden');
+    mainMenu.classList.remove('hidden');
+  });
   btnNext.addEventListener('click', () => {
     if (currentLevelIdx < LEVELS.length - 1) {
       loadLevel(currentLevelIdx + 1);
