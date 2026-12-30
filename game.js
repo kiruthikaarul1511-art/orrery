@@ -715,6 +715,50 @@
     ctx.restore();
   }
 
+  function drawEpicycleMechanism() {
+    const cx = ARENA_W / 2;
+    const cy = ARENA_H / 2;
+    const R1 = 135; // Deferent arm length
+    const R2 = 55;  // Epicycle arm length
+    const w1 = 0.55;
+    const w2 = 1.65;
+
+    // Draw faint epicycle guide curve for players to trace
+    ctx.save();
+    ctx.strokeStyle = 'rgba(245, 214, 138, 0.16)';
+    ctx.setLineDash([4, 6]);
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    for (let i = 0; i <= 160; i++) {
+      const t = (i / 160) * Math.PI * 4;
+      const gx = cx + Math.cos(w1 * t) * R1 + Math.cos(w2 * t) * R2;
+      const gy = cy + Math.sin(w1 * t) * R1 + Math.sin(w2 * t) * R2;
+      if (i === 0) ctx.moveTo(gx, gy);
+      else ctx.lineTo(gx, gy);
+    }
+    ctx.stroke();
+    ctx.setLineDash([]);
+
+    // Current epicycle arm joints
+    const jx = cx + Math.cos(w1 * elapsed) * R1;
+    const jy = cy + Math.sin(w1 * elapsed) * R1;
+    const tx = jx + Math.cos(w2 * elapsed) * R2;
+    const ty = jy + Math.sin(w2 * elapsed) * R2;
+
+    drawMechanicalArm(cx, cy, jx, jy);
+    drawMechanicalArm(jx, jy, tx, ty);
+
+    // Glowing epicycle tracer tip
+    ctx.fillStyle = '#5ce1e6';
+    ctx.shadowColor = '#5ce1e6';
+    ctx.shadowBlur = 10;
+    ctx.beginPath();
+    ctx.arc(tx, ty, 5, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.shadowBlur = 0;
+    ctx.restore();
+  }
+
   function render() {
     drawObservatoryBackdrop();
 
@@ -747,6 +791,7 @@
     drawGear(110, 100, 62, 16, elapsed * 0.15, 'rgba(212, 168, 83, 0.18)');
     drawGear(890, 550, 74, 18, -elapsed * 0.12, 'rgba(212, 168, 83, 0.18)');
     drawPlanetaryRings(ARENA_W / 2, ARENA_H / 2, 220);
+    drawEpicycleMechanism();
     drawBrassRails();
 
     // Subtle Blueprint Grid
