@@ -465,16 +465,85 @@
     ctx.restore();
   }
 
-  function render() {
-    ctx.clearRect(0, 0, width, height);
+  function drawObservatoryBackdrop() {
+    // Deep space radial nebula gradient
+    const bgGrad = ctx.createRadialGradient(
+      width * 0.5, height * 0.45, 40,
+      width * 0.5, height * 0.5, Math.max(width, height) * 0.75
+    );
+    bgGrad.addColorStop(0, '#0f172a');
+    bgGrad.addColorStop(0.5, '#090e1c');
+    bgGrad.addColorStop(1, '#04060d');
+    ctx.fillStyle = bgGrad;
+    ctx.fillRect(0, 0, width, height);
 
-    // Starfield
-    for (const s of stars) {
-      ctx.fillStyle = `rgba(220, 232, 255, ${s.a})`;
+    // Twinkling starfield
+    for (let i = 0; i < stars.length; i++) {
+      const s = stars[i];
+      const twinkle = 0.65 + 0.35 * Math.sin(elapsed * 2 + i);
+      ctx.fillStyle = `rgba(226, 236, 255, ${s.a * twinkle})`;
       ctx.beginPath();
       ctx.arc(s.x * width, s.y * height, s.r, 0, Math.PI * 2);
       ctx.fill();
     }
+  }
+
+  function drawPlanetaryRings(cx, cy, baseR) {
+    ctx.save();
+    ctx.translate(cx, cy);
+    const ringRadii = [baseR * 0.55, baseR * 0.85, baseR * 1.18];
+    ringRadii.forEach((r, idx) => {
+      ctx.save();
+      ctx.rotate(elapsed * (idx % 2 === 0 ? 0.08 : -0.05) + idx);
+      ctx.strokeStyle = idx === 1 ? 'rgba(245, 214, 138, 0.22)' : 'rgba(212, 168, 83, 0.14)';
+      ctx.lineWidth = idx === 1 ? 1.8 : 1;
+      ctx.setLineDash(idx === 2 ? [8, 10] : []);
+      ctx.beginPath();
+      ctx.arc(0, 0, r, 0, Math.PI * 2);
+      ctx.stroke();
+
+      // Degree ticks on middle ring
+      if (idx === 1) {
+        for (let a = 0; a < Math.PI * 2; a += Math.PI / 12) {
+          ctx.beginPath();
+          ctx.moveTo(Math.cos(a) * (r - 4), Math.sin(a) * (r - 4));
+          ctx.lineTo(Math.cos(a) * (r + 4), Math.sin(a) * (r + 4));
+          ctx.stroke();
+        }
+      }
+      ctx.restore();
+    });
+    ctx.restore();
+  }
+
+  function drawMechanicalArm(x1, y1, x2, y2) {
+    ctx.save();
+    ctx.strokeStyle = 'rgba(212, 168, 83, 0.42)';
+    ctx.lineWidth = 4;
+    ctx.beginPath();
+    ctx.moveTo(x1, y1);
+    ctx.lineTo(x2, y2);
+    ctx.stroke();
+
+    ctx.strokeStyle = 'rgba(245, 214, 138, 0.65)';
+    ctx.lineWidth = 1.2;
+    ctx.beginPath();
+    ctx.moveTo(x1, y1);
+    ctx.lineTo(x2, y2);
+    ctx.stroke();
+
+    // Brass joint rivets
+    [ [x1, y1], [x2, y2] ].forEach(([jx, jy]) => {
+      ctx.fillStyle = '#d4a853';
+      ctx.beginPath();
+      ctx.arc(jx, jy, 4.5, 0, Math.PI * 2);
+      ctx.fill();
+    });
+    ctx.restore();
+  }
+
+  function render() {
+    drawObservatoryBackdrop();
 
     // Center & Scale Arena
     const scale = Math.min((width - 40) / ARENA_W, (height - 140) / ARENA_H);
@@ -485,14 +554,26 @@
     ctx.translate(offsetX, offsetY);
     ctx.scale(scale, scale);
 
-    // Arena Blueprint Border & Grid
-    ctx.fillStyle = 'rgba(10, 16, 30, 0.72)';
-    ctx.strokeStyle = 'rgba(212, 168, 83, 0.35)';
-    ctx.lineWidth = 2;
+    // Brass Observatory Frame & Glass
+    ctx.fillStyle = 'rgba(8, 13, 26, 0.78)';
+    ctx.strokeStyle = '#d4a853';
+    ctx.lineWidth = 3;
     ctx.beginPath();
-    ctx.roundRect(0, 0, ARENA_W, ARENA_H, 16);
+    ctx.roundRect(0, 0, ARENA_W, ARENA_H, 18);
     ctx.fill();
     ctx.stroke();
+
+    // Inner brass bezel
+    ctx.strokeStyle = 'rgba(245, 214, 138, 0.25)';
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.roundRect(8, 8, ARENA_W - 16, ARENA_H - 16, 12);
+    ctx.stroke();
+
+    // Background Decorative Observatory Gears & Golden Planetary Rings
+    drawGear(110, 100, 62, 16, elapsed * 0.15, 'rgba(212, 168, 83, 0.18)');
+    drawGear(890, 550, 74, 18, -elapsed * 0.12, 'rgba(212, 168, 83, 0.18)');
+    drawPlanetaryRings(ARENA_W / 2, ARENA_H / 2, 220);
 
     // Subtle Blueprint Grid
     ctx.strokeStyle = 'rgba(92, 225, 230, 0.06)';
@@ -567,15 +648,16 @@
 
     // Celestial Nodes & Orbits
     for (const n of lvl.nodes) {
+      const pos = getNodePos(n, elapsed);
       if (n.orbit) {
-        ctx.strokeStyle = 'rgba(212, 168, 83, 0.2)';
+        ctx.strokeStyle = 'rgba(212, 168, 83, 0.25)';
         ctx.setLineDash([5, 5]);
         ctx.beginPath();
         ctx.arc(n.orbit.cx, n.orbit.cy, n.orbit.r, 0, Math.PI * 2);
         ctx.stroke();
         ctx.setLineDash([]);
+        drawMechanicalArm(n.orbit.cx, n.orbit.cy, pos.x, pos.y);
       }
-      const pos = getNodePos(n, elapsed);
       const isGold = n.type === 'gold';
       ctx.fillStyle = isGold ? '#f5d68a' : '#f43f5e';
       ctx.shadowColor = isGold ? '#f5d68a' : '#f43f5e';
