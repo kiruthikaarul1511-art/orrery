@@ -90,7 +90,20 @@
 
   const LEVELS = [
     {
-      name: 'Level 1: First Meridian',
+      name: 'Level 1: Tutorial — First Loop',
+      isTutorial: true,
+      minArea: 100,
+      maxArea: 450,
+      start: { x: 260, y: 325, angle: -Math.PI / 2 },
+      anchor: { x: 260, y: 325 },
+      nodes: [
+        { x: 500, y: 325, type: 'gold', radius: 18, label: 'Target Territory' }
+      ],
+      obstacles: [],
+      gravityWells: []
+    },
+    {
+      name: 'Level 2: First Meridian',
       minArea: 120,
       maxArea: 420,
       start: { x: 240, y: 325, angle: -Math.PI / 2 },
@@ -520,7 +533,8 @@
     }
 
     // Rotating Planetary Arms Collision & Direction Reversal (Timing Challenge)
-    const orreryCx = ARENA_W / 2;
+    if (!lvl.isTutorial) {
+      const orreryCx = ARENA_W / 2;
     const orreryCy = ARENA_H / 2;
     for (const arm of PLANETARY_ARMS) {
       arm.timer += dt;
@@ -545,6 +559,7 @@
         vehicle.vy += ny * 180;
         playTone(260, 0.1, 'triangle', 0.07);
       }
+    }
     }
 
     // Planimeter Trace Recording
@@ -895,20 +910,22 @@
     drawEpicycleMechanism();
 
     // Rotating Planetary Arms around Central Orrery
-    const orreryCx = ARENA_W / 2;
-    const orreryCy = ARENA_H / 2;
-    for (const arm of PLANETARY_ARMS) {
-      const tipX = orreryCx + Math.cos(arm.angle) * arm.length;
-      const tipY = orreryCy + Math.sin(arm.angle) * arm.length;
-      drawMechanicalArm(orreryCx, orreryCy, tipX, tipY);
-      ctx.save();
-      ctx.fillStyle = arm.color;
-      ctx.shadowColor = arm.color;
-      ctx.shadowBlur = 12;
-      ctx.beginPath();
-      ctx.arc(tipX, tipY, arm.radius, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.restore();
+    if (!lvl.isTutorial) {
+      const orreryCx = ARENA_W / 2;
+      const orreryCy = ARENA_H / 2;
+      for (const arm of PLANETARY_ARMS) {
+        const tipX = orreryCx + Math.cos(arm.angle) * arm.length;
+        const tipY = orreryCy + Math.sin(arm.angle) * arm.length;
+        drawMechanicalArm(orreryCx, orreryCy, tipX, tipY);
+        ctx.save();
+        ctx.fillStyle = arm.color;
+        ctx.shadowColor = arm.color;
+        ctx.shadowBlur = 12;
+        ctx.beginPath();
+        ctx.arc(tipX, tipY, arm.radius, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
     }
 
     drawBrassRails();
