@@ -675,17 +675,31 @@
 
   function drawRailChargeNodes() {
     const railNodes = [
-      { x: 180, y: 18, charge: '+', color: '#34d399' },
-      { x: 500, y: 18, charge: '-', color: '#f43f5e' },
-      { x: 820, y: 18, charge: '+', color: '#5ce1e6' },
-      { x: ARENA_W - 18, y: 200, charge: '-', color: '#a855f7' },
-      { x: ARENA_W - 18, y: 450, charge: '+', color: '#f5d68a' },
-      { x: 820, y: ARENA_H - 18, charge: '-', color: '#f43f5e' },
-      { x: 500, y: ARENA_H - 18, charge: '+', color: '#34d399' },
-      { x: 180, y: ARENA_H - 18, charge: '-', color: '#a855f7' },
-      { x: 18, y: 200, charge: '+', color: '#5ce1e6' },
-      { x: 18, y: 450, charge: '-', color: '#f43f5e' }
+      { x: 180, y: 18, rail: 'top', charge: '+', color: '#34d399' },
+      { x: 500, y: 18, rail: 'top', charge: '-', color: '#f43f5e' },
+      { x: ARENA_W - 18, y: 200, rail: 'right', charge: '+', color: '#5ce1e6' },
+      { x: ARENA_W - 18, y: 450, rail: 'right', charge: '-', color: '#a855f7' },
+      { x: 820, y: ARENA_H - 18, rail: 'bottom', charge: '+', color: '#f5d68a' },
+      { x: 180, y: ARENA_H - 18, rail: 'bottom', charge: '-', color: '#f43f5e' },
+      { x: 18, y: 200, rail: 'left', charge: '+', color: '#34d399' },
+      { x: 18, y: 450, rail: 'left', charge: '-', color: '#a855f7' }
     ];
+
+    // Check if any rail has two identically charged nodes or if rover touches a conflicting charge
+    let conflictMsg = '';
+    const seenByRail = {};
+    for (const rn of railNodes) {
+      if (!seenByRail[rn.rail]) seenByRail[rn.rail] = new Set();
+      if (seenByRail[rn.rail].has(rn.charge)) {
+        conflictMsg = `RAIL CONFLICT: Identical (${rn.charge}) charges on ${rn.rail} rail!`;
+      }
+      seenByRail[rn.rail].add(rn.charge);
+
+      // Rover carries a '+' charge; touching a '+' node on a rail triggers a repulsion warning
+      if (Math.hypot(vehicle.x - rn.x, vehicle.y - rn.y) < 26 && rn.charge === '+') {
+        conflictMsg = `CHARGE CONFLICT: Rover (+) repelled by (+) node on ${rn.rail} rail!`;
+      }
+    }
 
     ctx.save();
     for (const rn of railNodes) {
@@ -705,6 +719,19 @@
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
       ctx.fillText(rn.charge, rn.x, rn.y + 0.5);
+    }
+
+    if (conflictMsg) {
+      const pulse = 0.7 + 0.3 * Math.sin(elapsed * 12);
+      ctx.fillStyle = `rgba(244, 63, 94, ${0.85 * pulse})`;
+      ctx.beginPath();
+      ctx.roundRect(ARENA_W / 2 - 240, 36, 480, 30, 8);
+      ctx.fill();
+      ctx.fillStyle = '#ffffff';
+      ctx.font = 'bold 12px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(`⚠ ${conflictMsg}`, ARENA_W / 2, 51);
     }
     ctx.restore();
   }
