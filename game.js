@@ -27,6 +27,11 @@
   const btnCloseLevels = document.getElementById('btnCloseLevels');
   const btnCloseHelp = document.getElementById('btnCloseHelp');
 
+  const mainMenu = document.getElementById('mainMenu');
+  const btnMenuStart = document.getElementById('btnMenuStart');
+  const btnMenuHelp = document.getElementById('btnMenuHelp');
+  const btnMenuSound = document.getElementById('btnMenuSound');
+
   // Audio Synthesizer (Web Audio API)
   let audioCtx = null;
   let isMuted = false;
@@ -741,9 +746,23 @@
   btnCloseLevels.addEventListener('click', () => levelsModal.classList.add('hidden'));
   btnHelp.addEventListener('click', () => helpModal.classList.remove('hidden'));
   btnCloseHelp.addEventListener('click', () => helpModal.classList.add('hidden'));
-  btnMute.addEventListener('click', () => {
+  function toggleSound() {
     isMuted = !isMuted;
     btnMute.textContent = isMuted ? '🔇' : '🔊';
+    btnMenuSound.textContent = isMuted ? 'Sound: OFF' : 'Sound: ON';
+  }
+
+  btnMute.addEventListener('click', toggleSound);
+  btnMenuSound.addEventListener('click', toggleSound);
+
+  btnMenuStart.addEventListener('click', () => {
+    initAudio();
+    mainMenu.classList.add('hidden');
+    loadLevel(0);
+  });
+
+  btnMenuHelp.addEventListener('click', () => {
+    helpModal.classList.remove('hidden');
   });
 
   loadLevel(0);

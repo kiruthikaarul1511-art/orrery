@@ -316,3 +316,39 @@ kbd {
 .help-content p {
   margin-bottom: 10px;
 }
+
+.main-menu-card {
+  max-width: 420px;
+  padding: 36px 32px;
+  background: radial-gradient(circle at top, rgba(22, 32, 56, 0.96), rgba(9, 13, 24, 0.96));
+  border: 1.5px solid var(--brass);
+  box-shadow: 0 0 50px rgba(212, 168, 83, 0.18), 0 24px 60px rgba(0, 0, 0, 0.8);
+}
+
+.menu-title {
+  font-size: 32px;
+  font-weight: 800;
+  letter-spacing: 3px;
+  color: var(--brass-bright);
+  text-shadow: 0 2px 14px rgba(212, 168, 83, 0.35);
+  margin-bottom: 8px;
+}
+
+.menu-subtitle {
+  font-size: 14px;
+  color: var(--text-muted);
+  margin-bottom: 26px;
+}
+
+.menu-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.menu-btn {
+  width: 100%;
+  padding: 12px 20px;
+  font-size: 15px;
+  letter-spacing: 0.5px;
+}
