@@ -66,7 +66,21 @@
   function playSuccessSound() {
     playTone(523.25, 0.25, 'triangle', 0.1);
     setTimeout(() => playTone(659.25, 0.25, 'triangle', 0.1), 90);
-    setTimeout(() => playTone(783.99, 0.4, 'triangle', 0.12), 180);
+    setTimeout(() => playTone(783.99, 0.35, 'triangle', 0.12), 180);
+    setTimeout(() => playTone(987.77, 0.45, 'sine', 0.1), 270);
+  }
+
+  function playGearTick() {
+    playTone(140, 0.03, 'square', 0.02);
+  }
+
+  function playMotorTick() {
+    playTone(95, 0.05, 'triangle', 0.025);
+  }
+
+  function playWarningAlert() {
+    playTone(660, 0.1, 'sawtooth', 0.06);
+    setTimeout(() => playTone(520, 0.12, 'sawtooth', 0.06), 110);
   }
 
   function playFailSound() {
@@ -300,6 +314,11 @@
   let autoFollow = false;
   const railCarriage = { t: 0, speed: 120 };
 
+  // Audio cooldowns
+  let gearSoundTimer = 0;
+  let motorSoundTimer = 0;
+  let warningSoundTimer = 0;
+
   // Completion Celebration Animation
   let completionParticles = [];
   let completionRings = [];
@@ -526,6 +545,7 @@
 
     if (gameState !== 'playing') return;
     elapsed += dt;
+    if (warningSoundTimer > 0) warningSoundTimer -= dt;
     const lvl = LEVELS[currentLevelIdx];
 
     // Update Rail Carriage along the perimeter brass rails
@@ -596,6 +616,20 @@
 
     vehicle.x += vehicle.vx * dt;
     vehicle.y += vehicle.vy * dt;
+
+    // Mechanical gear & vehicle movement sounds
+    gearSoundTimer += dt;
+    if (gearSoundTimer >= 0.45) {
+      gearSoundTimer = 0;
+      playGearTick();
+    }
+    if (Math.hypot(vehicle.vx, vehicle.vy) > 35) {
+      motorSoundTimer += dt;
+      if (motorSoundTimer >= 0.14) {
+        motorSoundTimer = 0;
+        playMotorTick();
+      }
+    }
 
     // Arena Bounds
     const pad = vehicle.radius + 10;
@@ -715,7 +749,12 @@
     ctx.beginPath();
     ctx.arc(0, 0, radius * 0.35, 0, Math.PI * 2);
     ctx.stroke();
-    // Completion Celebration Animation
+    // Audio cooldowns
+  let gearSoundTimer = 0;
+  let motorSoundTimer = 0;
+  let warningSoundTimer = 0;
+
+  // Completion Celebration Animation
     for (const r of completionRings) {
       ctx.save();
       ctx.strokeStyle = `rgba(245, 214, 138, ${r.alpha})`;
@@ -786,7 +825,12 @@
       }
       ctx.restore();
     });
-    // Completion Celebration Animation
+    // Audio cooldowns
+  let gearSoundTimer = 0;
+  let motorSoundTimer = 0;
+  let warningSoundTimer = 0;
+
+  // Completion Celebration Animation
     for (const r of completionRings) {
       ctx.save();
       ctx.strokeStyle = `rgba(245, 214, 138, ${r.alpha})`;
@@ -832,7 +876,12 @@
       ctx.arc(jx, jy, 4.5, 0, Math.PI * 2);
       ctx.fill();
     });
-    // Completion Celebration Animation
+    // Audio cooldowns
+  let gearSoundTimer = 0;
+  let motorSoundTimer = 0;
+  let warningSoundTimer = 0;
+
+  // Completion Celebration Animation
     for (const r of completionRings) {
       ctx.save();
       ctx.strokeStyle = `rgba(245, 214, 138, ${r.alpha})`;
@@ -876,7 +925,12 @@
       ctx.fillRect(12, y - 1.5, 12, 3);
       ctx.fillRect(ARENA_W - 24, y - 1.5, 12, 3);
     }
-    // Completion Celebration Animation
+    // Audio cooldowns
+  let gearSoundTimer = 0;
+  let motorSoundTimer = 0;
+  let warningSoundTimer = 0;
+
+  // Completion Celebration Animation
     for (const r of completionRings) {
       ctx.save();
       ctx.strokeStyle = `rgba(245, 214, 138, ${r.alpha})`;
@@ -948,6 +1002,10 @@
     }
 
     if (conflictMsg) {
+      if (warningSoundTimer <= 0) {
+        playWarningAlert();
+        warningSoundTimer = 1.1;
+      }
       const pulse = 0.7 + 0.3 * Math.sin(elapsed * 12);
       ctx.fillStyle = `rgba(244, 63, 94, ${0.85 * pulse})`;
       ctx.beginPath();
@@ -959,7 +1017,12 @@
       ctx.textBaseline = 'middle';
       ctx.fillText(`⚠ ${conflictMsg}`, ARENA_W / 2, 51);
     }
-    // Completion Celebration Animation
+    // Audio cooldowns
+  let gearSoundTimer = 0;
+  let motorSoundTimer = 0;
+  let warningSoundTimer = 0;
+
+  // Completion Celebration Animation
     for (const r of completionRings) {
       ctx.save();
       ctx.strokeStyle = `rgba(245, 214, 138, ${r.alpha})`;
@@ -1025,7 +1088,12 @@
     ctx.beginPath();
     ctx.arc(poleX, poleY, 8, 0, Math.PI * 2);
     ctx.fill();
-    // Completion Celebration Animation
+    // Audio cooldowns
+  let gearSoundTimer = 0;
+  let motorSoundTimer = 0;
+  let warningSoundTimer = 0;
+
+  // Completion Celebration Animation
     for (const r of completionRings) {
       ctx.save();
       ctx.strokeStyle = `rgba(245, 214, 138, ${r.alpha})`;
@@ -1089,7 +1157,12 @@
     ctx.arc(tx, ty, 5, 0, Math.PI * 2);
     ctx.fill();
     ctx.shadowBlur = 0;
-    // Completion Celebration Animation
+    // Audio cooldowns
+  let gearSoundTimer = 0;
+  let motorSoundTimer = 0;
+  let warningSoundTimer = 0;
+
+  // Completion Celebration Animation
     for (const r of completionRings) {
       ctx.save();
       ctx.strokeStyle = `rgba(245, 214, 138, ${r.alpha})`;
@@ -1436,7 +1509,12 @@
     ctx.fill();
 
     ctx.restore();
-    // Completion Celebration Animation
+    // Audio cooldowns
+  let gearSoundTimer = 0;
+  let motorSoundTimer = 0;
+  let warningSoundTimer = 0;
+
+  // Completion Celebration Animation
     for (const r of completionRings) {
       ctx.save();
       ctx.strokeStyle = `rgba(245, 214, 138, ${r.alpha})`;
