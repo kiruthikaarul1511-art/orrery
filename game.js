@@ -1128,6 +1128,34 @@
       ctx.restore();
     }
 
+    // Tutorial Coach Banner (Step-by-step guidance)
+    if (lvl.isTutorial && gameState === 'playing') {
+      const targetPos = getNodePos(lvl.nodes[0], elapsed);
+      const enclosed = trace.length > 2 && pointInPolygon(targetPos.x, targetPos.y, trace);
+      let stepText = 'STEP 1: Align your planimeter arm & drive out from the ANCHOR using Arrows/WASD or Mouse.';
+      if (leftAnchor && !enclosed) {
+        stepText = 'STEP 2: Move your vehicle around the pulsing TARGET REGION to trace its boundary.';
+      } else if (enclosed) {
+        stepText = 'STEP 3: Target enclosed! Return to the green ANCHOR BEACON to close the boundary.';
+      }
+
+      ctx.save();
+      ctx.fillStyle = 'rgba(12, 18, 32, 0.88)';
+      ctx.strokeStyle = '#d4a853';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.roundRect(ARENA_W / 2 - 330, ARENA_H - 64, 660, 34, 8);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.fillStyle = '#f5d68a';
+      ctx.font = 'bold 12px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(stepText, ARENA_W / 2, ARENA_H - 47);
+      ctx.restore();
+    }
+
     // Mechanical Planimeter System (Pole Arm + Integrating Wheel + Tracer Arm)
     drawPlanimeterSystem();
 
