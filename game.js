@@ -317,7 +317,8 @@
     elapsed = 0;
 
     elLevelName.textContent = lvl.name;
-    elTargetArea.textContent = `${lvl.minArea} - ${lvl.maxArea}`;
+    const exactTarget = Math.round((lvl.minArea + lvl.maxArea) / 2);
+    elTargetArea.textContent = `${exactTarget} (${lvl.minArea}-${lvl.maxArea})`;
     elCurrentArea.textContent = '0';
     const goldCount = lvl.nodes.filter((n) => n.type === 'gold').length;
     elNodesCount.textContent = `0 / ${goldCount}`;
@@ -836,6 +837,37 @@
     // Gear Obstacles
     for (const obs of lvl.obstacles) {
       drawGear(obs.x, obs.y, obs.radius, 12, elapsed * 0.5, '#d4a853');
+    }
+
+    // Highlighted Target Region around Celestial Nodes
+    const goldNodes = lvl.nodes.filter((n) => n.type === 'gold');
+    if (goldNodes.length > 0) {
+      let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
+      for (const n of goldNodes) {
+        const pos = getNodePos(n, elapsed);
+        minX = Math.min(minX, pos.x - 75);
+        minY = Math.min(minY, pos.y - 75);
+        maxX = Math.max(maxX, pos.x + 75);
+        maxY = Math.max(maxY, pos.y + 75);
+      }
+      const pulse = 0.55 + 0.25 * Math.sin(elapsed * 3);
+      ctx.save();
+      ctx.fillStyle = `rgba(245, 214, 138, ${0.07 * pulse})`;
+      ctx.strokeStyle = `rgba(245, 214, 138, ${0.65 * pulse})`;
+      ctx.lineWidth = 2;
+      ctx.setLineDash([8, 6]);
+      ctx.beginPath();
+      ctx.roundRect(minX, minY, maxX - minX, maxY - minY, 14);
+      ctx.fill();
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      const exactTarget = Math.round((lvl.minArea + lvl.maxArea) / 2);
+      ctx.fillStyle = '#f5d68a';
+      ctx.font = 'bold 11px sans-serif';
+      ctx.textAlign = 'left';
+      ctx.fillText(`TARGET REGION • EXACT AREA: ${exactTarget}`, minX + 10, minY - 8);
+      ctx.restore();
     }
 
     // Planimeter Enclosed Fill & Trace
