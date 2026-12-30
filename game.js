@@ -374,6 +374,30 @@
     mouseDown = false;
   });
 
+  // Mobile Touch Controls (smooth touch-drag steering)
+  canvas.addEventListener('touchstart', (e) => {
+    if (gameState !== 'playing' || isPaused) return;
+    const touch = e.touches[0];
+    const pt = screenToArena(touch.clientX, touch.clientY);
+    if (pt.x >= 20 && pt.x <= ARENA_W - 20 && pt.y >= 20 && pt.y <= ARENA_H - 20) {
+      mouseDown = true;
+      mouseTarget.x = pt.x;
+      mouseTarget.y = pt.y;
+    }
+  }, { passive: true });
+
+  canvas.addEventListener('touchmove', (e) => {
+    if (!mouseDown || gameState !== 'playing' || isPaused) return;
+    const touch = e.touches[0];
+    const pt = screenToArena(touch.clientX, touch.clientY);
+    mouseTarget.x = Math.max(20, Math.min(ARENA_W - 20, pt.x));
+    mouseTarget.y = Math.max(20, Math.min(ARENA_H - 20, pt.y));
+  }, { passive: true });
+
+  window.addEventListener('touchend', () => {
+    mouseDown = false;
+  });
+
   // Starfield background
   const stars = Array.from({ length: 140 }, () => ({
     x: Math.random(),
