@@ -1,0 +1,669 @@
+(() => {
+  const canvas = document.getElementById('gameCanvas');
+  const ctx = canvas.getContext('2d');
+
+  // UI Elements
+  const elLevelName = document.getElementById('levelName');
+  const elCurrentArea = document.getElementById('currentArea');
+  const elTargetArea = document.getElementById('targetArea');
+  const elNodesCount = document.getElementById('nodesCount');
+
+  const resultModal = document.getElementById('resultModal');
+  const resultBadge = document.getElementById('resultBadge');
+  const resultTitle = document.getElementById('resultTitle');
+  const resultDesc = document.getElementById('resultDesc');
+  const resultStats = document.getElementById('resultStats');
+  const btnRetry = document.getElementById('btnRetry');
+  const btnNext = document.getElementById('btnNext');
+
+  const levelsModal = document.getElementById('levelsModal');
+  const levelsGrid = document.getElementById('levelsGrid');
+  const helpModal = document.getElementById('helpModal');
+
+  const btnReset = document.getElementById('btnReset');
+  const btnLevels = document.getElementById('btnLevels');
+  const btnHelp = document.getElementById('btnHelp');
+  const btnMute = document.getElementById('btnMute');
+  const btnCloseLevels = document.getElementById('btnCloseLevels');
+  const btnCloseHelp = document.getElementById('btnCloseHelp');
+
+  // Audio Synthesizer (Web Audio API)
+  let audioCtx = null;
+  let isMuted = false;
+
+  function initAudio() {
+    if (!audioCtx) {
+      audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    }
+    if (audioCtx.state === 'suspended') {
+      audioCtx.resume();
+    }
+  }
+
+  function playTone(freq, duration, type = 'sine', vol = 0.08) {
+    if (isMuted) return;
+    initAudio();
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.type = type;
+    osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+    gain.gain.setValueAtTime(vol, audioCtx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+    osc.connect(gain);
+    gain.connect(audioCtx.destination);
+    osc.start();
+    osc.stop(audioCtx.currentTime + duration);
+  }
+
+  function playSuccessSound() {
+    playTone(523.25, 0.25, 'triangle', 0.1);
+    setTimeout(() => playTone(659.25, 0.25, 'triangle', 0.1), 90);
+    setTimeout(() => playTone(783.99, 0.4, 'triangle', 0.12), 180);
+  }
+
+  function playFailSound() {
+    playTone(220, 0.25, 'sawtooth', 0.08);
+    setTimeout(() => playTone(164.81, 0.35, 'sawtooth', 0.08), 120);
+  }
+
+  // Resize handling
+  let width = 0;
+  let height = 0;
+  function resize() {
+    width = window.innerWidth;
+    height = window.innerHeight;
+    canvas.width = width * window.devicePixelRatio;
+    canvas.height = height * window.devicePixelRatio;
+    ctx.setTransform(window.devicePixelRatio, 0, 0, window.devicePixelRatio, 0, 0);
+  }
+  window.addEventListener('resize', resize);
+  resize();
+
+  // Level Definitions (coordinates normalized to a 1000x650 virtual arena centered on screen)
+  const ARENA_W = 1000;
+  const ARENA_H = 650;
+
+  const LEVELS = [
+    {
+      name: 'Level 1: First Meridian',
+      minArea: 120,
+      maxArea: 420,
+      start: { x: 240, y: 325, angle: -Math.PI / 2 },
+      anchor: { x: 240, y: 325 },
+      nodes: [
+        { x: 500, y: 325, type: 'gold', radius: 16, label: 'Sol' }
+      ],
+      obstacles: [],
+      gravityWells: []
+    },
+    {
+      name: 'Level 2: Twin Moons',
+      minArea: 180,
+      maxArea: 450,
+      start: { x: 200, y: 325, angle: -Math.PI / 2 },
+      anchor: { x: 200, y: 325 },
+      nodes: [
+        { x: 460, y: 230, type: 'gold', radius: 15, label: 'Phobos' },
+        { x: 580, y: 420, type: 'gold', radius: 15, label: 'Deimos' }
+      ],
+      obstacles: [],
+      gravityWells: []
+    },
+    {
+      name: 'Level 3: Void Exclusion',
+      minArea: 140,
+      maxArea: 380,
+      start: { x: 220, y: 460, angle: -Math.PI / 2 },
+      anchor: { x: 220, y: 460 },
+      nodes: [
+        { x: 450, y: 210, type: 'gold', radius: 15, label: 'Astra' },
+        { x: 700, y: 240, type: 'gold', radius: 15, label: 'Lyra' },
+        { x: 540, y: 370, type: 'void', radius: 16, label: 'Void' }
+      ],
+      obstacles: [],
+      gravityWells: []
+    },
+    {
+      name: 'Level 4: Orbital Sync',
+      minArea: 150,
+      maxArea: 420,
+      start: { x: 200, y: 325, angle: -Math.PI / 2 },
+      anchor: { x: 200, y: 325 },
+      nodes: [
+        { x: 540, y: 325, type: 'gold', radius: 15, label: 'Pivot' },
+        {
+          type: 'gold',
+          radius: 14,
+          label: 'Satellite',
+          orbit: { cx: 540, cy: 325, r: 135, speed: 0.9, phase: 0 }
+        }
+      ],
+      obstacles: [],
+      gravityWells: []
+    },
+    {
+      name: 'Level 5: Gravity Well',
+      minArea: 180,
+      maxArea: 460,
+      start: { x: 180, y: 325, angle: -Math.PI / 2 },
+      anchor: { x: 180, y: 325 },
+      nodes: [
+        { x: 480, y: 180, type: 'gold', radius: 15, label: 'North' },
+        { x: 720, y: 325, type: 'gold', radius: 15, label: 'East' },
+        { x: 480, y: 470, type: 'gold', radius: 15, label: 'South' }
+      ],
+      obstacles: [
+        { x: 380, y: 325, radius: 34 }
+      ],
+      gravityWells: [
+        { x: 540, y: 325, strength: 13000, radius: 42 }
+      ]
+    },
+    {
+      name: 'Level 6: Grand Orrery',
+      minArea: 220,
+      maxArea: 520,
+      start: { x: 170, y: 500, angle: -Math.PI / 2 },
+      anchor: { x: 170, y: 500 },
+      nodes: [
+        { x: 420, y: 200, type: 'gold', radius: 15, label: 'Vega' },
+        { x: 740, y: 220, type: 'gold', radius: 15, label: 'Altair' },
+        {
+          type: 'gold',
+          radius: 14,
+          label: 'Comet',
+          orbit: { cx: 560, cy: 340, r: 140, speed: 0.75, phase: Math.PI }
+        },
+        { x: 560, y: 340, type: 'void', radius: 17, label: 'Singularity' }
+      ],
+      obstacles: [
+        { x: 330, y: 360, radius: 30 },
+        { x: 730, y: 430, radius: 32 }
+      ],
+      gravityWells: [
+        { x: 560, y: 340, strength: 10000, radius: 36 }
+      ]
+    }
+  ];
+
+  // Game State
+  let currentLevelIdx = 0;
+  const completedLevels = new Set();
+  let gameState = 'playing'; // 'playing' | 'won' | 'lost'
+  let elapsed = 0;
+
+  const keys = {};
+  window.addEventListener('keydown', (e) => {
+    keys[e.code] = true;
+    if (e.code === 'Space') {
+      e.preventDefault();
+      if (gameState === 'playing') {
+        stylusDown = !stylusDown;
+        playTone(stylusDown ? 440 : 330, 0.08, 'sine', 0.06);
+      }
+    } else if (e.code === 'KeyR') {
+      if (gameState === 'playing') {
+        loadLevel(currentLevelIdx);
+      }
+    }
+  });
+  window.addEventListener('keyup', (e) => {
+    keys[e.code] = false;
+  });
+
+  // Vehicle & Planimeter State
+  const vehicle = {
+    x: 0,
+    y: 0,
+    vx: 0,
+    vy: 0,
+    angle: 0,
+    radius: 14
+  };
+  let stylusDown = true;
+  let trace = [];
+  let leftAnchor = false;
+  let liveArea = 0;
+
+  // Starfield background
+  const stars = Array.from({ length: 140 }, () => ({
+    x: Math.random(),
+    y: Math.random(),
+    r: Math.random() * 1.5 + 0.4,
+    a: Math.random() * 0.6 + 0.2
+  }));
+
+  function loadLevel(idx) {
+    currentLevelIdx = idx;
+    const lvl = LEVELS[idx];
+    vehicle.x = lvl.start.x;
+    vehicle.y = lvl.start.y;
+    vehicle.vx = 0;
+    vehicle.vy = 0;
+    vehicle.angle = lvl.start.angle;
+    stylusDown = true;
+    trace = [{ x: vehicle.x, y: vehicle.y }];
+    leftAnchor = false;
+    liveArea = 0;
+    gameState = 'playing';
+    elapsed = 0;
+
+    elLevelName.textContent = lvl.name;
+    elTargetArea.textContent = `${lvl.minArea} - ${lvl.maxArea}`;
+    elCurrentArea.textContent = '0';
+    const goldCount = lvl.nodes.filter((n) => n.type === 'gold').length;
+    elNodesCount.textContent = `0 / ${goldCount}`;
+    resultModal.classList.add('hidden');
+  }
+
+  // Math Helpers: Shoelace Area (scaled by 1/1000 for readable numbers)
+  function computePolygonArea(pts) {
+    if (pts.length < 3) return 0;
+    let sum = 0;
+    for (let i = 0; i < pts.length; i++) {
+      const p1 = pts[i];
+      const p2 = pts[(i + 1) % pts.length];
+      sum += p1.x * p2.y - p2.x * p1.y;
+    }
+    return Math.abs(sum) * 0.5 / 1000;
+  }
+
+  function pointInPolygon(px, py, pts) {
+    if (pts.length < 3) return false;
+    let inside = false;
+    for (let i = 0, j = pts.length - 1; i < pts.length; j = i++) {
+      const xi = pts[i].x, yi = pts[i].y;
+      const xj = pts[j].x, yj = pts[j].y;
+      const intersect = ((yi > py) !== (yj > py)) &&
+        (px < (xj - xi) * (py - yi) / (yj - yi + 1e-9) + xi);
+      if (intersect) inside = !inside;
+    }
+    return inside;
+  }
+
+  function getNodePos(node, t) {
+    if (node.orbit) {
+      const a = node.orbit.phase + t * node.orbit.speed;
+      return {
+        x: node.orbit.cx + Math.cos(a) * node.orbit.r,
+        y: node.orbit.cy + Math.sin(a) * node.orbit.r
+      };
+    }
+    return { x: node.x, y: node.y };
+  }
+
+  function evaluateLoop() {
+    const lvl = LEVELS[currentLevelIdx];
+    const area = Math.round(computePolygonArea(trace));
+    const goldNodes = lvl.nodes.filter((n) => n.type === 'gold');
+    const voidNodes = lvl.nodes.filter((n) => n.type === 'void');
+
+    let capturedGold = 0;
+    for (const n of goldNodes) {
+      const pos = getNodePos(n, elapsed);
+      if (pointInPolygon(pos.x, pos.y, trace)) capturedGold++;
+    }
+
+    let capturedVoid = 0;
+    for (const n of voidNodes) {
+      const pos = getNodePos(n, elapsed);
+      if (pointInPolygon(pos.x, pos.y, trace)) capturedVoid++;
+    }
+
+    const areaOk = area >= lvl.minArea && area <= lvl.maxArea;
+    const nodesOk = capturedGold === goldNodes.length && capturedVoid === 0;
+
+    if (areaOk && nodesOk) {
+      gameState = 'won';
+      completedLevels.add(currentLevelIdx);
+      playSuccessSound();
+      resultBadge.textContent = 'CALIBRATION COMPLETE';
+      resultBadge.style.color = '#34d399';
+      resultTitle.textContent = 'Loop Measured!';
+      resultDesc.textContent = 'Your planimeter trace accurately enclosed all target celestial nodes.';
+      btnNext.style.display = currentLevelIdx < LEVELS.length - 1 ? 'inline-block' : 'none';
+    } else {
+      gameState = 'lost';
+      playFailSound();
+      resultBadge.textContent = 'CALIBRATION FAILED';
+      resultBadge.style.color = '#f43f5e';
+      resultTitle.textContent = 'Measurement Error';
+      const reasons = [];
+      if (capturedGold < goldNodes.length) reasons.push(`Missed ${goldNodes.length - capturedGold} Gold Node(s).`);
+      if (capturedVoid > 0) reasons.push(`Enclosed ${capturedVoid} Void Node(s)!`);
+      if (!areaOk) reasons.push(`Area (${area}) outside target (${lvl.minArea} - ${lvl.maxArea}).`);
+      resultDesc.textContent = reasons.join(' ');
+      btnNext.style.display = 'none';
+    }
+
+    resultStats.innerHTML = `
+      <div><strong>Area:</strong> ${area}</div>
+      <div><strong>Gold:</strong> ${capturedGold}/${goldNodes.length}</div>
+      <div><strong>Void:</strong> ${capturedVoid}</div>
+    `;
+    resultModal.classList.remove('hidden');
+  }
+
+  function update(dt) {
+    if (gameState !== 'playing') return;
+    elapsed += dt;
+    const lvl = LEVELS[currentLevelIdx];
+
+    // Steering & Throttle
+    const turnSpeed = 3.2;
+    const boosting = keys['ShiftLeft'] || keys['ShiftRight'];
+    const accel = boosting ? 540 : 340;
+
+    if (keys['KeyA'] || keys['ArrowLeft']) vehicle.angle -= turnSpeed * dt;
+    if (keys['KeyD'] || keys['ArrowRight']) vehicle.angle += turnSpeed * dt;
+
+    let thrust = 0;
+    if (keys['KeyW'] || keys['ArrowUp']) thrust += accel;
+    if (keys['KeyS'] || keys['ArrowDown']) thrust -= accel * 0.6;
+
+    vehicle.vx += Math.cos(vehicle.angle) * thrust * dt;
+    vehicle.vy += Math.sin(vehicle.angle) * thrust * dt;
+
+    // Gravity Wells
+    for (const gw of lvl.gravityWells) {
+      const dx = gw.x - vehicle.x;
+      const dy = gw.y - vehicle.y;
+      const distSq = Math.max(dx * dx + dy * dy, 900);
+      const force = gw.strength / distSq;
+      const dist = Math.sqrt(distSq);
+      vehicle.vx += (dx / dist) * force * dt * 60;
+      vehicle.vy += (dy / dist) * force * dt * 60;
+    }
+
+    // Damping
+    const damping = Math.pow(0.18, dt);
+    vehicle.vx *= damping;
+    vehicle.vy *= damping;
+
+    vehicle.x += vehicle.vx * dt;
+    vehicle.y += vehicle.vy * dt;
+
+    // Arena Bounds
+    const pad = vehicle.radius + 10;
+    if (vehicle.x < pad) { vehicle.x = pad; vehicle.vx *= -0.5; }
+    if (vehicle.x > ARENA_W - pad) { vehicle.x = ARENA_W - pad; vehicle.vx *= -0.5; }
+    if (vehicle.y < pad) { vehicle.y = pad; vehicle.vy *= -0.5; }
+    if (vehicle.y > ARENA_H - pad) { vehicle.y = ARENA_H - pad; vehicle.vy *= -0.5; }
+
+    // Gear Obstacles Collision
+    for (const obs of lvl.obstacles) {
+      const dx = vehicle.x - obs.x;
+      const dy = vehicle.y - obs.y;
+      const dist = Math.hypot(dx, dy);
+      const minDist = vehicle.radius + obs.radius;
+      if (dist < minDist && dist > 0.001) {
+        const nx = dx / dist;
+        const ny = dy / dist;
+        vehicle.x = obs.x + nx * minDist;
+        vehicle.y = obs.y + ny * minDist;
+        const dot = vehicle.vx * nx + vehicle.vy * ny;
+        if (dot < 0) {
+          vehicle.vx -= 1.5 * dot * nx;
+          vehicle.vy -= 1.5 * dot * ny;
+        }
+      }
+    }
+
+    // Planimeter Trace Recording
+    if (stylusDown) {
+      const last = trace[trace.length - 1];
+      if (!last || Math.hypot(vehicle.x - last.x, vehicle.y - last.y) > 10) {
+        trace.push({ x: vehicle.x, y: vehicle.y });
+      }
+    }
+
+    // Anchor Beacon Loop Closing
+    const distToAnchor = Math.hypot(vehicle.x - lvl.anchor.x, vehicle.y - lvl.anchor.y);
+    if (distToAnchor > 48) {
+      leftAnchor = true;
+    } else if (leftAnchor && trace.length > 10 && distToAnchor < 26) {
+      evaluateLoop();
+    }
+
+    // Live HUD updates
+    liveArea = Math.round(computePolygonArea(trace));
+    elCurrentArea.textContent = liveArea;
+
+    const goldNodes = lvl.nodes.filter((n) => n.type === 'gold');
+    let enclosedGold = 0;
+    for (const n of goldNodes) {
+      const pos = getNodePos(n, elapsed);
+      if (pointInPolygon(pos.x, pos.y, trace)) enclosedGold++;
+    }
+    elNodesCount.textContent = `${enclosedGold} / ${goldNodes.length}`;
+  }
+
+  function drawGear(cx, cy, radius, teeth, rotation, color) {
+    ctx.save();
+    ctx.translate(cx, cy);
+    ctx.rotate(rotation);
+    ctx.strokeStyle = color;
+    ctx.fillStyle = 'rgba(212, 168, 83, 0.08)';
+    ctx.lineWidth = 2;
+
+    ctx.beginPath();
+    for (let i = 0; i < teeth * 2; i++) {
+      const a = (i / (teeth * 2)) * Math.PI * 2;
+      const r = i % 2 === 0 ? radius : radius - 7;
+      const x = Math.cos(a) * r;
+      const y = Math.sin(a) * r;
+      if (i === 0) ctx.moveTo(x, y);
+      else ctx.lineTo(x, y);
+    }
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.beginPath();
+    ctx.arc(0, 0, radius * 0.35, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  function render() {
+    ctx.clearRect(0, 0, width, height);
+
+    // Starfield
+    for (const s of stars) {
+      ctx.fillStyle = `rgba(220, 232, 255, ${s.a})`;
+      ctx.beginPath();
+      ctx.arc(s.x * width, s.y * height, s.r, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    // Center & Scale Arena
+    const scale = Math.min((width - 40) / ARENA_W, (height - 140) / ARENA_H);
+    const offsetX = (width - ARENA_W * scale) / 2;
+    const offsetY = (height - ARENA_H * scale) / 2 + 12;
+
+    ctx.save();
+    ctx.translate(offsetX, offsetY);
+    ctx.scale(scale, scale);
+
+    // Arena Blueprint Border & Grid
+    ctx.fillStyle = 'rgba(10, 16, 30, 0.72)';
+    ctx.strokeStyle = 'rgba(212, 168, 83, 0.35)';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.roundRect(0, 0, ARENA_W, ARENA_H, 16);
+    ctx.fill();
+    ctx.stroke();
+
+    // Subtle Blueprint Grid
+    ctx.strokeStyle = 'rgba(92, 225, 230, 0.06)';
+    ctx.lineWidth = 1;
+    for (let x = 50; x < ARENA_W; x += 50) {
+      ctx.beginPath();
+      ctx.moveTo(x, 0);
+      ctx.lineTo(x, ARENA_H);
+      ctx.stroke();
+    }
+    for (let y = 50; y < ARENA_H; y += 50) {
+      ctx.beginPath();
+      ctx.moveTo(0, y);
+      ctx.lineTo(ARENA_W, y);
+      ctx.stroke();
+    }
+
+    const lvl = LEVELS[currentLevelIdx];
+
+    // Gravity Wells
+    for (const gw of lvl.gravityWells) {
+      const grad = ctx.createRadialGradient(gw.x, gw.y, 4, gw.x, gw.y, gw.radius * 2.5);
+      grad.addColorStop(0, 'rgba(168, 85, 247, 0.45)');
+      grad.addColorStop(1, 'rgba(168, 85, 247, 0)');
+      ctx.fillStyle = grad;
+      ctx.beginPath();
+      ctx.arc(gw.x, gw.y, gw.radius * 2.5, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    // Gear Obstacles
+    for (const obs of lvl.obstacles) {
+      drawGear(obs.x, obs.y, obs.radius, 12, elapsed * 0.5, '#d4a853');
+    }
+
+    // Planimeter Enclosed Fill & Trace
+    if (trace.length > 2) {
+      ctx.fillStyle = 'rgba(92, 225, 230, 0.12)';
+      ctx.beginPath();
+      ctx.moveTo(trace[0].x, trace[0].y);
+      for (let i = 1; i < trace.length; i++) {
+        ctx.lineTo(trace[i].x, trace[i].y);
+      }
+      ctx.closePath();
+      ctx.fill();
+
+      ctx.strokeStyle = '#5ce1e6';
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      ctx.moveTo(trace[0].x, trace[0].y);
+      for (let i = 1; i < trace.length; i++) {
+        ctx.lineTo(trace[i].x, trace[i].y);
+      }
+      ctx.stroke();
+    }
+
+    // Anchor Beacon
+    ctx.save();
+    ctx.translate(lvl.anchor.x, lvl.anchor.y);
+    ctx.strokeStyle = leftAnchor ? '#34d399' : '#d4a853';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.arc(0, 0, 22 + Math.sin(elapsed * 4) * 3, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.fillStyle = leftAnchor ? 'rgba(52, 211, 153, 0.2)' : 'rgba(212, 168, 83, 0.2)';
+    ctx.fill();
+    ctx.fillStyle = '#eef2f9';
+    ctx.font = 'bold 10px sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText('ANCHOR', 0, 36);
+    ctx.restore();
+
+    // Celestial Nodes & Orbits
+    for (const n of lvl.nodes) {
+      if (n.orbit) {
+        ctx.strokeStyle = 'rgba(212, 168, 83, 0.2)';
+        ctx.setLineDash([5, 5]);
+        ctx.beginPath();
+        ctx.arc(n.orbit.cx, n.orbit.cy, n.orbit.r, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.setLineDash([]);
+      }
+      const pos = getNodePos(n, elapsed);
+      const isGold = n.type === 'gold';
+      ctx.fillStyle = isGold ? '#f5d68a' : '#f43f5e';
+      ctx.shadowColor = isGold ? '#f5d68a' : '#f43f5e';
+      ctx.shadowBlur = 14;
+      ctx.beginPath();
+      ctx.arc(pos.x, pos.y, n.radius, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.shadowBlur = 0;
+
+      ctx.fillStyle = '#cbd5e1';
+      ctx.font = '11px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText(n.label, pos.x, pos.y + n.radius + 14);
+    }
+
+    // Clockwork Rover Vehicle
+    ctx.save();
+    ctx.translate(vehicle.x, vehicle.y);
+    ctx.rotate(vehicle.angle);
+
+    // Body
+    ctx.fillStyle = '#d4a853';
+    ctx.strokeStyle = '#fff3cd';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(16, 0);
+    ctx.lineTo(-12, -10);
+    ctx.lineTo(-8, 0);
+    ctx.lineTo(-12, 10);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+
+    // Stylus indicator
+    ctx.fillStyle = stylusDown ? '#5ce1e6' : '#64748b';
+    ctx.beginPath();
+    ctx.arc(-8, 0, 4, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.restore();
+    ctx.restore();
+  }
+
+  // Main Loop
+  let lastTime = performance.now();
+  function loop(now) {
+    const dt = Math.min((now - lastTime) / 1000, 0.05);
+    lastTime = now;
+    update(dt);
+    render();
+    requestAnimationFrame(loop);
+  }
+
+  // UI Event Listeners
+  btnReset.addEventListener('click', () => loadLevel(currentLevelIdx));
+  btnRetry.addEventListener('click', () => loadLevel(currentLevelIdx));
+  btnNext.addEventListener('click', () => {
+    if (currentLevelIdx < LEVELS.length - 1) {
+      loadLevel(currentLevelIdx + 1);
+    }
+  });
+
+  btnLevels.addEventListener('click', () => {
+    levelsGrid.innerHTML = '';
+    LEVELS.forEach((lvl, i) => {
+      const tile = document.createElement('div');
+      tile.className = 'level-tile' + (completedLevels.has(i) ? ' completed' : '');
+      tile.innerHTML = `
+        <div class="level-tile-num">CHART ${i + 1} ${completedLevels.has(i) ? '✓' : ''}</div>
+        <div class="level-tile-name">${lvl.name.replace(/^Level \d+:\s*/, '')}</div>
+      `;
+      tile.addEventListener('click', () => {
+        loadLevel(i);
+        levelsModal.classList.add('hidden');
+      });
+      levelsGrid.appendChild(tile);
+    });
+    levelsModal.classList.remove('hidden');
+  });
+
+  btnCloseLevels.addEventListener('click', () => levelsModal.classList.add('hidden'));
+  btnHelp.addEventListener('click', () => helpModal.classList.remove('hidden'));
+  btnCloseHelp.addEventListener('click', () => helpModal.classList.add('hidden'));
+  btnMute.addEventListener('click', () => {
+    isMuted = !isMuted;
+    btnMute.textContent = isMuted ? '🔇' : '🔊';
+  });
+
+  loadLevel(0);
+  requestAnimationFrame(loop);
+})();

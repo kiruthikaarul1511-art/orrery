@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Orrery Planimeter</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div id="app">
+    <canvas id="gameCanvas"></canvas>
+
+    <!-- Top HUD -->
+    <header class="hud-top">
+      <div class="hud-panel brand-panel">
+        <div class="brand-title">ORRERY PLANIMETER</div>
+        <div class="level-indicator" id="levelName">Level 1: First Meridian</div>
+      </div>
+
+      <div class="hud-panel metrics-panel">
+        <div class="metric">
+          <span class="metric-label">ENCLOSED AREA</span>
+          <span class="metric-value" id="currentArea">0</span>
+        </div>
+        <div class="metric-divider"></div>
+        <div class="metric">
+          <span class="metric-label">TARGET AREA</span>
+          <span class="metric-value" id="targetArea">150 - 350</span>
+        </div>
+        <div class="metric-divider"></div>
+        <div class="metric">
+          <span class="metric-label">CELESTIAL NODES</span>
+          <span class="metric-value" id="nodesCount">0 / 1</span>
+        </div>
+      </div>
+
+      <div class="hud-panel actions-panel">
+        <button id="btnReset" class="hud-btn" title="Reset Trace (R)">Reset (R)</button>
+        <button id="btnLevels" class="hud-btn" title="Select Level">Levels</button>
+        <button id="btnHelp" class="hud-btn" title="How to Play">?</button>
+        <button id="btnMute" class="hud-btn" title="Toggle Sound">🔊</button>
+      </div>
+    </header>
+
+    <!-- Bottom Controls Hint -->
+    <footer class="hud-bottom">
+      <div class="hud-panel controls-hint">
+        <span><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> or <kbd>Arrows</kbd> Drive</span>
+        <span class="dot">•</span>
+        <span><kbd>Shift</kbd> Boost</span>
+        <span class="dot">•</span>
+        <span><kbd>Space</kbd> Lift / Drop Stylus</span>
+        <span class="dot">•</span>
+        <span><kbd>R</kbd> Reset Trace</span>
+      </div>
+    </footer>
+
+    <!-- Level Complete / Failed Modal -->
+    <div id="resultModal" class="modal hidden">
+      <div class="modal-card">
+        <div class="modal-badge" id="resultBadge">CALIBRATION COMPLETE</div>
+        <h2 id="resultTitle">Loop Measured!</h2>
+        <p id="resultDesc">Your planimeter trace successfully enclosed the target celestial nodes.</p>
+        <div class="result-stats" id="resultStats"></div>
+        <div class="modal-actions">
+          <button id="btnRetry" class="btn-secondary">Retry Level</button>
+          <button id="btnNext" class="btn-primary">Next Level →</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Level Select Modal -->
+    <div id="levelsModal" class="modal hidden">
+      <div class="modal-card">
+        <div class="modal-badge">ORRERY CHARTS</div>
+        <h2>Select Level</h2>
+        <div id="levelsGrid" class="levels-grid"></div>
+        <div class="modal-actions">
+          <button id="btnCloseLevels" class="btn-secondary">Close</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- How to Play Modal -->
+    <div id="helpModal" class="modal hidden">
+      <div class="modal-card">
+        <div class="modal-badge">INSTRUMENT MANUAL</div>
+        <h2>How to Play</h2>
+        <div class="help-content">
+          <p><strong>1. Drive &amp; Trace:</strong> Pilot your clockwork rover using <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> or <kbd>Arrow Keys</kbd>. Hold <kbd>Shift</kbd> to boost.</p>
+          <p><strong>2. Close the Loop:</strong> Your planimeter stylus traces a golden path behind you. Drive around the <strong>Gold Celestial Nodes</strong> and return to the glowing <strong>Anchor Beacon</strong> to close the loop.</p>
+          <p><strong>3. Measure Area:</strong> The planimeter calculates the exact area inside your loop. Match the <strong>Target Area</strong> range and avoid enclosing <strong>Red Void Nodes</strong>!</p>
+          <p><strong>4. Stylus Control:</strong> Press <kbd>Space</kbd> to lift or drop the stylus if you need to reposition without tracing.</p>
+        </div>
+        <div class="modal-actions">
+          <button id="btnCloseHelp" class="btn-primary">Got It</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="game.js"></script>
+</body>
+</html>
