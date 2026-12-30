@@ -255,6 +255,42 @@
   let autoFollow = false;
   const railCarriage = { t: 0, speed: 120 };
 
+  // Smooth Mouse Steering State
+  let mouseDown = false;
+  const mouseTarget = { x: 0, y: 0 };
+
+  function screenToArena(clientX, clientY) {
+    const rect = canvas.getBoundingClientRect();
+    const scale = Math.min((width - 40) / ARENA_W, (height - 140) / ARENA_H);
+    const offsetX = (width - ARENA_W * scale) / 2;
+    const offsetY = (height - ARENA_H * scale) / 2 + 12;
+    return {
+      x: (clientX - rect.left - offsetX) / scale,
+      y: (clientY - rect.top - offsetY) / scale
+    };
+  }
+
+  canvas.addEventListener('mousedown', (e) => {
+    if (gameState !== 'playing') return;
+    const pt = screenToArena(e.clientX, e.clientY);
+    if (pt.x >= 20 && pt.x <= ARENA_W - 20 && pt.y >= 20 && pt.y <= ARENA_H - 20) {
+      mouseDown = true;
+      mouseTarget.x = pt.x;
+      mouseTarget.y = pt.y;
+    }
+  });
+
+  canvas.addEventListener('mousemove', (e) => {
+    if (!mouseDown || gameState !== 'playing') return;
+    const pt = screenToArena(e.clientX, e.clientY);
+    mouseTarget.x = Math.max(20, Math.min(ARENA_W - 20, pt.x));
+    mouseTarget.y = Math.max(20, Math.min(ARENA_H - 20, pt.y));
+  });
+
+  window.addEventListener('mouseup', () => {
+    mouseDown = false;
+  });
+
   // Starfield background
   const stars = Array.from({ length: 140 }, () => ({
     x: Math.random(),
@@ -393,7 +429,19 @@
     const accel = boosting ? 540 : 340;
     let thrust = 0;
 
-    if (autoFollow && selectedPath.length > 0) {
+    if (mouseDown) {
+      const dx = mouseTarget.x - vehicle.x;
+      const dy = mouseTarget.y - vehicle.y;
+      const dist = Math.hypot(dx, dy);
+      if (dist > 10) {
+        const desiredAngle = Math.atan2(dy, dx);
+        let diff = desiredAngle - vehicle.angle;
+        while (diff > Math.PI) diff -= Math.PI * 2;
+        while (diff < -Math.PI) diff += Math.PI * 2;
+        vehicle.angle += diff * Math.min(1, 8 * dt);
+        thrust = accel * Math.min(1, dist / 60);
+      }
+    } else if (autoFollow && selectedPath.length > 0) {
       const target = selectedPath[0];
       const dx = target.x - vehicle.x;
       const dy = target.y - vehicle.y;
