@@ -257,8 +257,8 @@
 
   // Rotating Planetary Arms around Central Orrery
   const PLANETARY_ARMS = [
-    { length: 190, speed: 0.7, phase: 0, radius: 14, color: '#f5d68a' },
-    { length: 270, speed: -0.45, phase: Math.PI * 0.7, radius: 16, color: '#5ce1e6' }
+    { length: 190, speed: 0.7, angle: 0, dir: 1, reverseEvery: 7, timer: 0, radius: 14, color: '#f5d68a' },
+    { length: 270, speed: 0.45, angle: Math.PI * 0.7, dir: -1, reverseEvery: 5, timer: 0, radius: 16, color: '#5ce1e6' }
   ];
 
   // Smooth Mouse Steering State
@@ -519,13 +519,19 @@
       }
     }
 
-    // Rotating Planetary Arms Collision (Timing Challenge)
+    // Rotating Planetary Arms Collision & Direction Reversal (Timing Challenge)
     const orreryCx = ARENA_W / 2;
     const orreryCy = ARENA_H / 2;
     for (const arm of PLANETARY_ARMS) {
-      const a = arm.phase + elapsed * arm.speed;
-      const tipX = orreryCx + Math.cos(a) * arm.length;
-      const tipY = orreryCy + Math.sin(a) * arm.length;
+      arm.timer += dt;
+      if (arm.timer >= arm.reverseEvery) {
+        arm.timer = 0;
+        arm.dir *= -1;
+        playTone(392, 0.08, 'sine', 0.04);
+      }
+      arm.angle += arm.speed * arm.dir * dt;
+      const tipX = orreryCx + Math.cos(arm.angle) * arm.length;
+      const tipY = orreryCy + Math.sin(arm.angle) * arm.length;
       const dx = vehicle.x - tipX;
       const dy = vehicle.y - tipY;
       const dist = Math.hypot(dx, dy);
@@ -892,9 +898,8 @@
     const orreryCx = ARENA_W / 2;
     const orreryCy = ARENA_H / 2;
     for (const arm of PLANETARY_ARMS) {
-      const a = arm.phase + elapsed * arm.speed;
-      const tipX = orreryCx + Math.cos(a) * arm.length;
-      const tipY = orreryCy + Math.sin(a) * arm.length;
+      const tipX = orreryCx + Math.cos(arm.angle) * arm.length;
+      const tipY = orreryCy + Math.sin(arm.angle) * arm.length;
       drawMechanicalArm(orreryCx, orreryCy, tipX, tipY);
       ctx.save();
       ctx.fillStyle = arm.color;
