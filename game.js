@@ -255,6 +255,12 @@
   let autoFollow = false;
   const railCarriage = { t: 0, speed: 120 };
 
+  // Rotating Planetary Arms around Central Orrery
+  const PLANETARY_ARMS = [
+    { length: 190, speed: 0.7, phase: 0, radius: 14, color: '#f5d68a' },
+    { length: 270, speed: -0.45, phase: Math.PI * 0.7, radius: 16, color: '#5ce1e6' }
+  ];
+
   // Smooth Mouse Steering State
   let mouseDown = false;
   const mouseTarget = { x: 0, y: 0 };
@@ -510,6 +516,28 @@
           vehicle.vx -= 1.5 * dot * nx;
           vehicle.vy -= 1.5 * dot * ny;
         }
+      }
+    }
+
+    // Rotating Planetary Arms Collision (Timing Challenge)
+    const orreryCx = ARENA_W / 2;
+    const orreryCy = ARENA_H / 2;
+    for (const arm of PLANETARY_ARMS) {
+      const a = arm.phase + elapsed * arm.speed;
+      const tipX = orreryCx + Math.cos(a) * arm.length;
+      const tipY = orreryCy + Math.sin(a) * arm.length;
+      const dx = vehicle.x - tipX;
+      const dy = vehicle.y - tipY;
+      const dist = Math.hypot(dx, dy);
+      const minDist = vehicle.radius + arm.radius;
+      if (dist < minDist && dist > 0.001) {
+        const nx = dx / dist;
+        const ny = dy / dist;
+        vehicle.x = tipX + nx * minDist;
+        vehicle.y = tipY + ny * minDist;
+        vehicle.vx += nx * 180;
+        vehicle.vy += ny * 180;
+        playTone(260, 0.1, 'triangle', 0.07);
       }
     }
 
@@ -859,6 +887,25 @@
     drawGear(890, 550, 74, 18, -elapsed * 0.12, 'rgba(212, 168, 83, 0.18)');
     drawPlanetaryRings(ARENA_W / 2, ARENA_H / 2, 220);
     drawEpicycleMechanism();
+
+    // Rotating Planetary Arms around Central Orrery
+    const orreryCx = ARENA_W / 2;
+    const orreryCy = ARENA_H / 2;
+    for (const arm of PLANETARY_ARMS) {
+      const a = arm.phase + elapsed * arm.speed;
+      const tipX = orreryCx + Math.cos(a) * arm.length;
+      const tipY = orreryCy + Math.sin(a) * arm.length;
+      drawMechanicalArm(orreryCx, orreryCy, tipX, tipY);
+      ctx.save();
+      ctx.fillStyle = arm.color;
+      ctx.shadowColor = arm.color;
+      ctx.shadowBlur = 12;
+      ctx.beginPath();
+      ctx.arc(tipX, tipY, arm.radius, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+
     drawBrassRails();
     drawRailChargeNodes();
 
