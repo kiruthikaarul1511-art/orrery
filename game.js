@@ -816,6 +816,40 @@
       ctx.restore();
     }
 
+    // On-screen Key Press Indicator (bottom-left of observatory)
+    const keyBadges = [
+      { label: 'W', active: !!(keys['KeyW'] || keys['w']) },
+      { label: 'A', active: !!(keys['KeyA'] || keys['a']) },
+      { label: 'S', active: !!(keys['KeyS'] || keys['s']) },
+      { label: 'D', active: !!(keys['KeyD'] || keys['d']) },
+      { label: '↑', active: !!keys['ArrowUp'] },
+      { label: '←', active: !!keys['ArrowLeft'] },
+      { label: '↓', active: !!keys['ArrowDown'] },
+      { label: '→', active: !!keys['ArrowRight'] },
+      { label: 'SPACE', active: !!keys['Space'], w: 54 }
+    ];
+    ctx.save();
+    let kx = 32;
+    const ky = ARENA_H - 46;
+    for (const kb of keyBadges) {
+      const kw = kb.w || 26;
+      ctx.fillStyle = kb.active ? 'rgba(92, 225, 230, 0.35)' : 'rgba(12, 18, 32, 0.75)';
+      ctx.strokeStyle = kb.active ? '#5ce1e6' : 'rgba(212, 168, 83, 0.4)';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.roundRect(kx, ky, kw, 24, 5);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.fillStyle = kb.active ? '#ffffff' : '#94a3b8';
+      ctx.font = 'bold 11px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(kb.label, kx + kw / 2, ky + 12);
+      kx += kw + 6;
+    }
+    ctx.restore();
+
     ctx.restore();
   }
 
@@ -892,6 +926,40 @@
       ctx.restore();
     }
 
+    // On-screen Key Press Indicator (bottom-left of observatory)
+    const keyBadges = [
+      { label: 'W', active: !!(keys['KeyW'] || keys['w']) },
+      { label: 'A', active: !!(keys['KeyA'] || keys['a']) },
+      { label: 'S', active: !!(keys['KeyS'] || keys['s']) },
+      { label: 'D', active: !!(keys['KeyD'] || keys['d']) },
+      { label: '↑', active: !!keys['ArrowUp'] },
+      { label: '←', active: !!keys['ArrowLeft'] },
+      { label: '↓', active: !!keys['ArrowDown'] },
+      { label: '→', active: !!keys['ArrowRight'] },
+      { label: 'SPACE', active: !!keys['Space'], w: 54 }
+    ];
+    ctx.save();
+    let kx = 32;
+    const ky = ARENA_H - 46;
+    for (const kb of keyBadges) {
+      const kw = kb.w || 26;
+      ctx.fillStyle = kb.active ? 'rgba(92, 225, 230, 0.35)' : 'rgba(12, 18, 32, 0.75)';
+      ctx.strokeStyle = kb.active ? '#5ce1e6' : 'rgba(212, 168, 83, 0.4)';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.roundRect(kx, ky, kw, 24, 5);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.fillStyle = kb.active ? '#ffffff' : '#94a3b8';
+      ctx.font = 'bold 11px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(kb.label, kx + kw / 2, ky + 12);
+      kx += kw + 6;
+    }
+    ctx.restore();
+
     ctx.restore();
   }
 
@@ -943,6 +1011,40 @@
       ctx.restore();
     }
 
+    // On-screen Key Press Indicator (bottom-left of observatory)
+    const keyBadges = [
+      { label: 'W', active: !!(keys['KeyW'] || keys['w']) },
+      { label: 'A', active: !!(keys['KeyA'] || keys['a']) },
+      { label: 'S', active: !!(keys['KeyS'] || keys['s']) },
+      { label: 'D', active: !!(keys['KeyD'] || keys['d']) },
+      { label: '↑', active: !!keys['ArrowUp'] },
+      { label: '←', active: !!keys['ArrowLeft'] },
+      { label: '↓', active: !!keys['ArrowDown'] },
+      { label: '→', active: !!keys['ArrowRight'] },
+      { label: 'SPACE', active: !!keys['Space'], w: 54 }
+    ];
+    ctx.save();
+    let kx = 32;
+    const ky = ARENA_H - 46;
+    for (const kb of keyBadges) {
+      const kw = kb.w || 26;
+      ctx.fillStyle = kb.active ? 'rgba(92, 225, 230, 0.35)' : 'rgba(12, 18, 32, 0.75)';
+      ctx.strokeStyle = kb.active ? '#5ce1e6' : 'rgba(212, 168, 83, 0.4)';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.roundRect(kx, ky, kw, 24, 5);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.fillStyle = kb.active ? '#ffffff' : '#94a3b8';
+      ctx.font = 'bold 11px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(kb.label, kx + kw / 2, ky + 12);
+      kx += kw + 6;
+    }
+    ctx.restore();
+
     ctx.restore();
   }
 
@@ -991,6 +1093,40 @@
       ctx.fill();
       ctx.restore();
     }
+
+    // On-screen Key Press Indicator (bottom-left of observatory)
+    const keyBadges = [
+      { label: 'W', active: !!(keys['KeyW'] || keys['w']) },
+      { label: 'A', active: !!(keys['KeyA'] || keys['a']) },
+      { label: 'S', active: !!(keys['KeyS'] || keys['s']) },
+      { label: 'D', active: !!(keys['KeyD'] || keys['d']) },
+      { label: '↑', active: !!keys['ArrowUp'] },
+      { label: '←', active: !!keys['ArrowLeft'] },
+      { label: '↓', active: !!keys['ArrowDown'] },
+      { label: '→', active: !!keys['ArrowRight'] },
+      { label: 'SPACE', active: !!keys['Space'], w: 54 }
+    ];
+    ctx.save();
+    let kx = 32;
+    const ky = ARENA_H - 46;
+    for (const kb of keyBadges) {
+      const kw = kb.w || 26;
+      ctx.fillStyle = kb.active ? 'rgba(92, 225, 230, 0.35)' : 'rgba(12, 18, 32, 0.75)';
+      ctx.strokeStyle = kb.active ? '#5ce1e6' : 'rgba(212, 168, 83, 0.4)';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.roundRect(kx, ky, kw, 24, 5);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.fillStyle = kb.active ? '#ffffff' : '#94a3b8';
+      ctx.font = 'bold 11px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(kb.label, kx + kw / 2, ky + 12);
+      kx += kw + 6;
+    }
+    ctx.restore();
 
     ctx.restore();
   }
@@ -1084,6 +1220,40 @@
       ctx.restore();
     }
 
+    // On-screen Key Press Indicator (bottom-left of observatory)
+    const keyBadges = [
+      { label: 'W', active: !!(keys['KeyW'] || keys['w']) },
+      { label: 'A', active: !!(keys['KeyA'] || keys['a']) },
+      { label: 'S', active: !!(keys['KeyS'] || keys['s']) },
+      { label: 'D', active: !!(keys['KeyD'] || keys['d']) },
+      { label: '↑', active: !!keys['ArrowUp'] },
+      { label: '←', active: !!keys['ArrowLeft'] },
+      { label: '↓', active: !!keys['ArrowDown'] },
+      { label: '→', active: !!keys['ArrowRight'] },
+      { label: 'SPACE', active: !!keys['Space'], w: 54 }
+    ];
+    ctx.save();
+    let kx = 32;
+    const ky = ARENA_H - 46;
+    for (const kb of keyBadges) {
+      const kw = kb.w || 26;
+      ctx.fillStyle = kb.active ? 'rgba(92, 225, 230, 0.35)' : 'rgba(12, 18, 32, 0.75)';
+      ctx.strokeStyle = kb.active ? '#5ce1e6' : 'rgba(212, 168, 83, 0.4)';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.roundRect(kx, ky, kw, 24, 5);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.fillStyle = kb.active ? '#ffffff' : '#94a3b8';
+      ctx.font = 'bold 11px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(kb.label, kx + kw / 2, ky + 12);
+      kx += kw + 6;
+    }
+    ctx.restore();
+
     ctx.restore();
   }
 
@@ -1155,6 +1325,40 @@
       ctx.restore();
     }
 
+    // On-screen Key Press Indicator (bottom-left of observatory)
+    const keyBadges = [
+      { label: 'W', active: !!(keys['KeyW'] || keys['w']) },
+      { label: 'A', active: !!(keys['KeyA'] || keys['a']) },
+      { label: 'S', active: !!(keys['KeyS'] || keys['s']) },
+      { label: 'D', active: !!(keys['KeyD'] || keys['d']) },
+      { label: '↑', active: !!keys['ArrowUp'] },
+      { label: '←', active: !!keys['ArrowLeft'] },
+      { label: '↓', active: !!keys['ArrowDown'] },
+      { label: '→', active: !!keys['ArrowRight'] },
+      { label: 'SPACE', active: !!keys['Space'], w: 54 }
+    ];
+    ctx.save();
+    let kx = 32;
+    const ky = ARENA_H - 46;
+    for (const kb of keyBadges) {
+      const kw = kb.w || 26;
+      ctx.fillStyle = kb.active ? 'rgba(92, 225, 230, 0.35)' : 'rgba(12, 18, 32, 0.75)';
+      ctx.strokeStyle = kb.active ? '#5ce1e6' : 'rgba(212, 168, 83, 0.4)';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.roundRect(kx, ky, kw, 24, 5);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.fillStyle = kb.active ? '#ffffff' : '#94a3b8';
+      ctx.font = 'bold 11px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(kb.label, kx + kw / 2, ky + 12);
+      kx += kw + 6;
+    }
+    ctx.restore();
+
     ctx.restore();
   }
 
@@ -1223,6 +1427,40 @@
       ctx.fill();
       ctx.restore();
     }
+
+    // On-screen Key Press Indicator (bottom-left of observatory)
+    const keyBadges = [
+      { label: 'W', active: !!(keys['KeyW'] || keys['w']) },
+      { label: 'A', active: !!(keys['KeyA'] || keys['a']) },
+      { label: 'S', active: !!(keys['KeyS'] || keys['s']) },
+      { label: 'D', active: !!(keys['KeyD'] || keys['d']) },
+      { label: '↑', active: !!keys['ArrowUp'] },
+      { label: '←', active: !!keys['ArrowLeft'] },
+      { label: '↓', active: !!keys['ArrowDown'] },
+      { label: '→', active: !!keys['ArrowRight'] },
+      { label: 'SPACE', active: !!keys['Space'], w: 54 }
+    ];
+    ctx.save();
+    let kx = 32;
+    const ky = ARENA_H - 46;
+    for (const kb of keyBadges) {
+      const kw = kb.w || 26;
+      ctx.fillStyle = kb.active ? 'rgba(92, 225, 230, 0.35)' : 'rgba(12, 18, 32, 0.75)';
+      ctx.strokeStyle = kb.active ? '#5ce1e6' : 'rgba(212, 168, 83, 0.4)';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.roundRect(kx, ky, kw, 24, 5);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.fillStyle = kb.active ? '#ffffff' : '#94a3b8';
+      ctx.font = 'bold 11px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(kb.label, kx + kw / 2, ky + 12);
+      kx += kw + 6;
+    }
+    ctx.restore();
 
     ctx.restore();
   }
@@ -1575,6 +1813,40 @@
       ctx.fill();
       ctx.restore();
     }
+
+    // On-screen Key Press Indicator (bottom-left of observatory)
+    const keyBadges = [
+      { label: 'W', active: !!(keys['KeyW'] || keys['w']) },
+      { label: 'A', active: !!(keys['KeyA'] || keys['a']) },
+      { label: 'S', active: !!(keys['KeyS'] || keys['s']) },
+      { label: 'D', active: !!(keys['KeyD'] || keys['d']) },
+      { label: '↑', active: !!keys['ArrowUp'] },
+      { label: '←', active: !!keys['ArrowLeft'] },
+      { label: '↓', active: !!keys['ArrowDown'] },
+      { label: '→', active: !!keys['ArrowRight'] },
+      { label: 'SPACE', active: !!keys['Space'], w: 54 }
+    ];
+    ctx.save();
+    let kx = 32;
+    const ky = ARENA_H - 46;
+    for (const kb of keyBadges) {
+      const kw = kb.w || 26;
+      ctx.fillStyle = kb.active ? 'rgba(92, 225, 230, 0.35)' : 'rgba(12, 18, 32, 0.75)';
+      ctx.strokeStyle = kb.active ? '#5ce1e6' : 'rgba(212, 168, 83, 0.4)';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.roundRect(kx, ky, kw, 24, 5);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.fillStyle = kb.active ? '#ffffff' : '#94a3b8';
+      ctx.font = 'bold 11px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(kb.label, kx + kw / 2, ky + 12);
+      kx += kw + 6;
+    }
+    ctx.restore();
 
     ctx.restore();
   }
