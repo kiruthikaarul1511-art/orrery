@@ -521,11 +521,14 @@
       }
     }
 
-    // Anchor Beacon Loop Closing
+    // Anchor Beacon or Self-Loop Closing
     const distToAnchor = Math.hypot(vehicle.x - lvl.anchor.x, vehicle.y - lvl.anchor.y);
+    const distToStart = trace.length > 0 ? Math.hypot(vehicle.x - trace[0].x, vehicle.y - trace[0].y) : Infinity;
     if (distToAnchor > 48) {
       leftAnchor = true;
     } else if (leftAnchor && trace.length > 10 && distToAnchor < 26) {
+      evaluateLoop();
+    } else if (trace.length > 18 && distToStart < 22) {
       evaluateLoop();
     }
 
@@ -889,6 +892,14 @@
         ctx.lineTo(trace[i].x, trace[i].y);
       }
       ctx.stroke();
+
+      // Draw connected path nodes along the boundary
+      ctx.fillStyle = '#f5d68a';
+      for (let i = 0; i < trace.length; i += 3) {
+        ctx.beginPath();
+        ctx.arc(trace[i].x, trace[i].y, 2.2, 0, Math.PI * 2);
+        ctx.fill();
+      }
     }
 
     // Anchor Beacon
