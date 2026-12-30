@@ -547,6 +547,76 @@
     ctx.restore();
   }
 
+  function drawBrassRails() {
+    ctx.save();
+    // Outer and inner brass rail tracks along the arena perimeter
+    ctx.strokeStyle = 'rgba(212, 168, 83, 0.55)';
+    ctx.lineWidth = 3;
+    ctx.strokeRect(14, 14, ARENA_W - 28, ARENA_H - 28);
+
+    ctx.strokeStyle = 'rgba(245, 214, 138, 0.35)';
+    ctx.lineWidth = 1.5;
+    ctx.strokeRect(22, 22, ARENA_W - 44, ARENA_H - 44);
+
+    // Rail ties / rivets along top & bottom rails
+    ctx.fillStyle = '#d4a853';
+    for (let x = 30; x <= ARENA_W - 30; x += 40) {
+      ctx.fillRect(x - 1.5, 12, 3, 12);
+      ctx.fillRect(x - 1.5, ARENA_H - 24, 3, 12);
+    }
+    for (let y = 30; y <= ARENA_H - 30; y += 40) {
+      ctx.fillRect(12, y - 1.5, 12, 3);
+      ctx.fillRect(ARENA_W - 24, y - 1.5, 12, 3);
+    }
+    ctx.restore();
+  }
+
+  function drawPlanimeterSystem() {
+    // Fixed brass pole pivot at top-left of the observatory
+    const poleX = 56;
+    const poleY = 56;
+    const tx = vehicle.x;
+    const ty = vehicle.y;
+
+    // Calculate elbow joint using 2-link inverse kinematics
+    const dx = tx - poleX;
+    const dy = ty - poleY;
+    const d = Math.max(10, Math.min(Math.hypot(dx, dy), 980));
+    const L1 = 520;
+    const L2 = 520;
+    const cosAngle = Math.max(-1, Math.min(1, (d * d + L1 * L1 - L2 * L2) / (2 * d * L1)));
+    const baseAngle = Math.atan2(dy, dx);
+    const elbowAngle = baseAngle - Math.acos(cosAngle);
+    const elbowX = poleX + Math.cos(elbowAngle) * L1;
+    const elbowY = poleY + Math.sin(elbowAngle) * L1;
+
+    ctx.save();
+    // Pole arm & Tracer arm
+    ctx.strokeStyle = 'rgba(212, 168, 83, 0.45)';
+    ctx.lineWidth = 4;
+    ctx.beginPath();
+    ctx.moveTo(poleX, poleY);
+    ctx.lineTo(elbowX, elbowY);
+    ctx.lineTo(tx, ty);
+    ctx.stroke();
+
+    // Integrating wheel at elbow
+    ctx.fillStyle = '#0d1424';
+    ctx.strokeStyle = '#5ce1e6';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.arc(elbowX, elbowY, 9, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+
+    // Brass pole anchor
+    ctx.fillStyle = '#d4a853';
+    ctx.beginPath();
+    ctx.arc(poleX, poleY, 8, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+  }
+
   function render() {
     drawObservatoryBackdrop();
 
@@ -579,6 +649,7 @@
     drawGear(110, 100, 62, 16, elapsed * 0.15, 'rgba(212, 168, 83, 0.18)');
     drawGear(890, 550, 74, 18, -elapsed * 0.12, 'rgba(212, 168, 83, 0.18)');
     drawPlanetaryRings(ARENA_W / 2, ARENA_H / 2, 220);
+    drawBrassRails();
 
     // Subtle Blueprint Grid
     ctx.strokeStyle = 'rgba(92, 225, 230, 0.06)';
@@ -677,6 +748,9 @@
       ctx.textAlign = 'center';
       ctx.fillText(n.label, pos.x, pos.y + n.radius + 14);
     }
+
+    // Mechanical Planimeter System (Pole Arm + Integrating Wheel + Tracer Arm)
+    drawPlanimeterSystem();
 
     // Clockwork Rover Vehicle
     ctx.save();
